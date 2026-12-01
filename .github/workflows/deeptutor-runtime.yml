@@ -33,9 +33,11 @@ jobs:
       - name: Install system tools
         run: |
           sudo apt-get update
+          # Note: ubuntu-22.04-arm runner already ships docker + containerd.
+          # Do NOT install docker.io — it conflicts with the preloaded containerd.
           sudo apt-get install -y --no-install-recommends \
             curl ca-certificates tar xz-utils gzip unzip zip \
-            jq file binutils docker.io uidmap
+            jq file binutils uidmap
 
       - name: Install uv (python package manager used by DeepTutor)
         run: |
@@ -83,8 +85,9 @@ jobs:
       # ── 4. Debian bookworm arm64 rootfs via docker ──────────────────
       - name: Fetch debian bookworm arm64 rootfs
         run: |
-          sudo dockerd >/tmp/dockerd.log 2>&1 &
-          sleep 5
+          # runner's docker may need start; ignore errors if already up
+          (sudo dockerd >/tmp/dockerd.log 2>&1 &) || true
+          sleep 3
           mkdir -p $HOME/runtime/rootfs
           docker pull --platform linux/arm64 debian:bookworm-slim
           docker create --name rootfs debian:bookworm-slim >/dev/null
@@ -140,7 +143,6 @@ jobs:
       # ── 7. Zip it ───────────────────────────────────────────────────
       - name: Package deeptutor-runtime.zip
         run: |
-          which zip || sudo apt-get install -y zip
           cd $HOME/runtime
           zip -r -q /tmp/deeptutor-runtime.zip .
           ls -lh /tmp/deeptutor-runtime.zip
