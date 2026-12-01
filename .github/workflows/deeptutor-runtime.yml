@@ -1,0 +1,141 @@
+name: deeptutor-runtime
+
+# Build the ~1GB Android runtime bundle (python + node + rootfs + proot)
+# for deeptutor-mobile, then publish it as a GitHub Release asset.
+#
+# Trigger: manual only for now. Re-run when DeepTutor backend changes.
+# Future: wire to DeepTutor repo webhook / tag.
+
+on:
+  workflow_dispatch:
+    inputs:
+      deeptutor_ref:
+        description: "DeepTutor 仓库分支/commit (默认 feat-phone)"
+        required: true
+        default: "feat-phone"
+      release_tag:
+        description: "Release tag (留空则打 snapshot)"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    # arm64 runner — produces linux-aarch64 binaries that PRoot will run
+    # on Android. Public runners are x86_64 only for free plans; you may
+    # need to enable arm64 runners or switch to a self-hosted arm64 runner.
+    runs-on: ubuntu-22.04-arm64
+
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      - name: Install system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl ca-certificates tar xz-utils gzip unzip \
+            python3 python3-pip jq file binutils
+
+      # ── 1. python-build-standalone (aarch64) ─────────────────────────
+      - name: Fetch python-build-standalone
+        run: |
+          mkdir -p $HOME/runtime/python
+          PY_URL="https://github.com/astral-sh/python-build-standalone/releases/download/20241016/cpython-3.12.7+20241016-aarch64-unknown-linux-gnu-install_only.tar.gz"
+          curl -L --fail -o /tmp/python.tar.gz "$PY_URL"
+          tar -xzf /tmp/python.tar.gz -C $HOME/runtime/python --strip-components=1
+          $HOME/runtime/python/bin/python3.12 -V
+
+      # ── 2. node linux-arm64 ─────────────────────────────────────────
+      - name: Fetch node linux-arm64
+        run: |
+          mkdir -p $HOME/runtime/node
+          NODE_VERSION="v22.11.0"
+          curl -L --fail -o /tmp/node.tar.xz \
+            "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-arm64.tar.xz"
+          tar -xJf /tmp/node.tar.xz -C $HOME/runtime/node --strip-components=1
+          $HOME/runtime/node/bin/node -v
+
+      # ── 3. Clone DeepTutor and pip install deps ─────────────────────
+      - name: Checkout DeepTutor
+        run: |
+          git clone --depth 1 --branch "${{ github.event.inputs.deeptutor_ref }}" \
+            https://github.com/zwbdzb/DeepTutor.git $HOME/deeptutor
+
+      - name: pip install deeptutor backend
+        run: |
+          cd $HOME/deeptutor
+          $HOME/runtime/python/bin/python3.12 -m pip install --upgrade pip
+          # Backend + FastAPI server. Skip the web/ (Next.js) requirements.
+          $HOME/runtime/python/bin/python3.12 -m pip install \
+            --target $HOME/runtime/python/lib/python3.12/site-packages \
+            -r requirements/full.txt
+          $HOME/runtime/python/bin/python3.12 -c "import deeptutor, uvicorn; print('IMPORT-OK', deeptutor.__version__)"
+
+      # ── 4. Debian bookworm arm64 rootfs via docker ──────────────────
+      - name: Fetch debian bookworm arm64 rootfs
+        run: |
+          mkdir -p $HOME/runtime/rootfs
+          # docker export produces a clean tarball of the filesystem layer.
+          docker create --name rootfs debian:bookworm-20241023-slim >/dev/null
+          docker export rootfs | tar -x -C $HOME/runtime/rootfs
+          docker rm rootfs >/dev/null
+          # Sanity check
+          file $HOME/runtime/rootfs/bin/sh | head -1
+
+      # ── 5. proot binaries from Termux repo ──────────────────────────
+      - name: Fetch proot binaries
+        run: |
+          mkdir -p $HOME/runtime/proot-termux/{bin,lib,libexec/proot}
+          # Termux packages are .deb files hosted on packages.termux.dev
+          curl -L --fail -o /tmp/proot.deb \
+            "https://packages.termux.dev/apt/termux-main/pool/main/p/proot/proot_5.4.0-1_aarch64.deb"
+          dpkg-deb -x /tmp/proot.deb $HOME/proot-extract
+          cp $HOME/proot-extract/data/data/com.termux/files/usr/bin/proot $HOME/runtime/proot-termux/bin/
+          cp $HOME/proot-extract/data/data/com.termux/files/usr/lib/libtalloc.so* $HOME/runtime/proot-termux/lib/
+          cp $HOME/proot-extract/data/data/com.termux/files/usr/lib/libandroid-shmem.so* $HOME/runtime/proot-termux/lib/ 2>/dev/null || true
+          cp -r $HOME/proot-extract/data/data/com.termux/files/usr/libexec/proot/* $HOME/runtime/proot-termux/libexec/proot/
+          # Static fallback (proot-me)
+          curl -L --fail -o $HOME/runtime/proot \
+            "https://proot.gitlab.io/proot/bin/proot"
+          chmod +x $HOME/runtime/proot $HOME/runtime/proot-termux/bin/proot
+
+      # ── 6. Bundle metadata ──────────────────────────────────────────
+      - name: Write android-bundle.json
+        run: |
+          COMMIT=$(git -C $HOME/deeptutor rev-parse HEAD)
+          cat > $HOME/runtime/android-bundle.json <<EOF
+          {
+            "deeptutor_version": "$COMMIT",
+            "python": "3.12.7",
+            "node": "v22.11.0",
+            "build_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          cat $HOME/runtime/android-bundle.json
+
+      # ── 7. Zip it ───────────────────────────────────────────────────
+      - name: Package deeptutor-runtime.zip
+        run: |
+          cd $HOME/runtime
+          zip -r -q /tmp/deeptutor-runtime.zip .
+          ls -lh /tmp/deeptutor-runtime.zip
+          sha256sum /tmp/deeptutor-runtime.zip | tee /tmp/deeptutor-runtime.sha256
+
+      # ── 8. Publish ────────────────────────────────────────────────────
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deeptutor-runtime-zip
+          path: |
+            /tmp/deeptutor-runtime.zip
+            /tmp/deeptutor-runtime.sha256
+
+      - name: Publish GitHub Release
+        if: ${{ github.event.inputs.release_tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag }}
+          name: "DeepTutor Android Runtime ${{ github.event.inputs.release_tag }}"
+          files: |
+            /tmp/deeptutor-runtime.zip
+            /tmp/deeptutor-runtime.sha256
