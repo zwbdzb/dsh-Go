@@ -7,6 +7,7 @@ import 'package:dsh_app/ui/auth/tokengine_login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeBridge implements TokengineBridge {
@@ -53,6 +54,12 @@ void main() {
     final fake = _FakeBridge();
     final account = await fake.status();
     expect(account.loggedIn, isFalse);
+  });
+
+  test('已登录的会话读回为已登录', () async {
+    final fake = _FakeBridge(loggedIn: true);
+    final account = await fake.status();
+    expect(account.loggedIn, isTrue);
   });
 
   testWidgets('登录门在未登录时展示登录按钮，点按发起一次登录', (tester) async {

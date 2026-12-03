@@ -2,9 +2,10 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
-import 'connection_state.dart';
-import 'provider_backend.dart';
-import 'settings_state.dart';
+import '../state/connection_state.dart';
+import '../state/provider_backend.dart';
+import '../state/provider_keys.dart';
+import '../state/settings_state.dart';
 import 'tokengine_bridge.dart';
 
 /// Tokengine 在本机 DSH 上的路由 id（providers_api 的 route 命名规则）。

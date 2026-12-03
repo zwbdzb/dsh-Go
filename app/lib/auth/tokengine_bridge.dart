@@ -6,12 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 通道只承载登录编排与会话读取；把 Tokengine 注册成本机 DSH 自定义
 /// provider 的逻辑在 tokengine_provision.dart（需要一条引擎连接）。
 class TokengineAccount {
-  const TokengineAccount({
-    required this.loggedIn,
-    this.name = '',
-    this.endpoint = '',
-    this.modelCount = 0,
-  });
+  const TokengineAccount({required this.loggedIn, this.name = '', this.endpoint = '', this.modelCount = 0});
 
   static TokengineAccount fromMap(Map<Object?, Object?> map) => TokengineAccount(
     loggedIn: map['logged_in'] == true,
@@ -46,8 +41,7 @@ class TokengineSession {
     ];
     if (apiKey.isEmpty || baseUrl.isEmpty || models.isEmpty) return null;
     final windows = <String, int>{
-      for (final entry
-          in ((map['model_context_windows'] as Map<Object?, Object?>?) ?? const {}).entries)
+      for (final entry in ((map['model_context_windows'] as Map<Object?, Object?>?) ?? const {}).entries)
         if (entry.key is String && entry.value is int) entry.key as String: entry.value as int,
     };
     return TokengineSession(apiKey: apiKey, baseUrl: baseUrl, models: models, contextWindows: windows);
@@ -64,8 +58,10 @@ class TokengineBridge {
   static const _events = EventChannel('tokengine/auth/events');
 
   /// 登录结果事件：``{ event: 'result', ok, message, models }``。
-  Stream<Map<Object?, Object?>> events() =>
-      _events.receiveBroadcastStream().whereType<Map<Object?, Object?>>();
+  Stream<Map<Object?, Object?>> events() => _events
+      .receiveBroadcastStream()
+      .where((event) => event is Map)
+      .map((event) => Map<Object?, Object?>.from(event as Map));
 
   Future<TokengineAccount> status() async {
     final map = await _methods.invokeMapMethod<Object?, Object?>('status');

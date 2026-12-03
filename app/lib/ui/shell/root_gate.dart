@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../auth/tokengine_login_page.dart';
 import '../../auth/tokengine_state.dart';
+import '../auth/tokengine_login_page.dart';
 import '../../l10n/l10n.dart';
 import '../../launch/launch_state.dart';
 import '../../launch/startup_trace.dart';
@@ -329,9 +329,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     final runtime = ref.watch(localRuntimeProvider.select((s) => (status: s.status, loaded: s.loaded)));
     final prefs = ref.watch(onboardingPrefsProvider);
     // Tokengine 的原生授权插件目前只在 Android 提供；其他平台保持 develop 原有流程。
-    final tok = Platform.isAndroid
-        ? ref.watch(tokengineProvider)
-        : const TokengineState(loaded: true, loggedIn: true);
+    final tok = Platform.isAndroid ? ref.watch(tokengineProvider) : const TokengineState(loaded: true, loggedIn: true);
     // The last host comes back while the splash shows, so a phone without
     // the runtime doesn't open on 本机 for a frame before its remote host.
     ref.read(activeHostProvider);

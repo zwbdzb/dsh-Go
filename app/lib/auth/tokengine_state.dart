@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'connection_state.dart';
+import '../state/connection_state.dart';
 import 'tokengine_bridge.dart';
 import 'tokengine_provision.dart';
 

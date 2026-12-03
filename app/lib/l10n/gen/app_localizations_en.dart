@@ -12642,7 +12642,8 @@ class L10nEn extends L10n {
   String get marketFlagNotAdapted => 'Not made for ThinkBuddy';
 
   @override
-  String get marketFlagNotAdaptedBody => 'Declares no ThinkBuddy native protocol, so it has no native screens in the app';
+  String get marketFlagNotAdaptedBody =>
+      'Declares no ThinkBuddy native protocol, so it has no native screens in the app';
 
   @override
   String get marketFlagOtherBody => 'Another trait the automatic checks reported';
@@ -27688,6 +27689,24 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get thinkBuddyLoginSubtitle => 'Sign in with your Tokengine account to start chatting on your phone.';
+
+  @override
+  String get thinkBuddyLoginAction => 'Sign in with Tokengine';
+
+  @override
+  String get thinkBuddyLoginBrowserHint =>
+      'The sign-in page is open in your browser. Complete authorization to continue.';
+
+  @override
+  String thinkBuddyLoginFailed(String message) {
+    return 'Sign-in failed: $message';
+  }
+
+  @override
+  String get thinkBuddyPreparing => 'Preparing ThinkBuddy';
+
+  @override
   String get updateCheck => 'Check for updates';
 
   @override
@@ -27982,7 +28001,8 @@ class L10nEn extends L10n {
   String get usageNoticeBody => 'No chats or personal info.\nTurn off anytime.';
 
   @override
-  String get usageUpgradeNotice => 'New: anonymous usage stats, to help improve ThinkBuddy.\nNo chats or personal info.';
+  String get usageUpgradeNotice =>
+      'New: anonymous usage stats, to help improve ThinkBuddy.\nNo chats or personal info.';
 
   @override
   String get usageV4Welcome => 'Daily usage and token counts. No chats. Turn off anytime.';

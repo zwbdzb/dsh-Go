@@ -25,7 +25,7 @@ class BrandMark extends StatelessWidget {
   final bool tile;
 
   /// Width / height of the glyph.
-  static const aspect = 1;
+  static const double aspect = 1;
 
   /// The owl is centred in the square source image.
   static const visualCentre = Offset(0.5, 0.5);

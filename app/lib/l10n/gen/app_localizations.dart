@@ -48162,6 +48162,36 @@ abstract class L10n {
   /// **'{count} 个脚本没有运行'**
   String tavernChatScriptsSkipped(int count);
 
+  /// No description provided for @thinkBuddyLoginSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用 Tokengine 账号登录，在手机上开始对话。'**
+  String get thinkBuddyLoginSubtitle;
+
+  /// No description provided for @thinkBuddyLoginAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用 Tokengine 登录'**
+  String get thinkBuddyLoginAction;
+
+  /// No description provided for @thinkBuddyLoginBrowserHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'已在系统浏览器中打开登录页，请完成授权。'**
+  String get thinkBuddyLoginBrowserHint;
+
+  /// No description provided for @thinkBuddyLoginFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录失败：{message}'**
+  String thinkBuddyLoginFailed(String message);
+
+  /// No description provided for @thinkBuddyPreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备 ThinkBuddy'**
+  String get thinkBuddyPreparing;
+
   /// No description provided for @updateCheck.
   ///
   /// In zh, this message translates to:

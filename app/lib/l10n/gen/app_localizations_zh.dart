@@ -18620,7 +18620,8 @@ class L10nZh extends L10n {
   String get remotePairNeedsDeepSeek => '先登录 DeepSeek 账号';
 
   @override
-  String get remotePairNeedsDeepSeekBody => '扫码配对要先在 ThinkBuddy 里登录 DeepSeek 账号。配对时只附带账号 ID 用来标记这台手机，不传密码、Cookie 或 Token。';
+  String get remotePairNeedsDeepSeekBody =>
+      '扫码配对要先在 ThinkBuddy 里登录 DeepSeek 账号。配对时只附带账号 ID 用来标记这台手机，不传密码、Cookie 或 Token。';
 
   @override
   String get remotePairScanHint => '对准电脑上 Remote 插件显示的配对二维码';
@@ -26236,6 +26237,23 @@ class L10nZh extends L10n {
   String tavernChatScriptsSkipped(int count) {
     return '$count 个脚本没有运行';
   }
+
+  @override
+  String get thinkBuddyLoginSubtitle => '使用 Tokengine 账号登录，在手机上开始对话。';
+
+  @override
+  String get thinkBuddyLoginAction => '使用 Tokengine 登录';
+
+  @override
+  String get thinkBuddyLoginBrowserHint => '已在系统浏览器中打开登录页，请完成授权。';
+
+  @override
+  String thinkBuddyLoginFailed(String message) {
+    return '登录失败：$message';
+  }
+
+  @override
+  String get thinkBuddyPreparing => '正在准备 ThinkBuddy';
 
   @override
   String get updateCheck => '检查更新';
