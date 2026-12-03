@@ -10,6 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      # 境外 runner 直连 google()/mavenCentral() 更稳；阿里云镜像对 CI 是绕路，且会 502。
+      DSH_MAVEN_MIRRORS: "0"
     steps:
       - uses: actions/checkout@v4
 
