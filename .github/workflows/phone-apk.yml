@@ -45,7 +45,9 @@ jobs:
         run: python3 -I tooling/check_runtime_bundle.py arm64
 
       - name: Build ThinkBuddy phone APK
-        run: tooling/build-apk.sh --no-companion --no-star
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          tooling/build-apk.sh --no-companion --no-star
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
