@@ -11772,7 +11772,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get localEnvRemoteDetail => '连接电脑或服务器上的 DSH';
+  String get localEnvRemoteDetail => '连接电脑或服务器上的 ThinkBuddy';
 
   @override
   String get localEnvUnavailable => '这台设备暂时不能在本机运行 DSH';
@@ -11874,13 +11874,13 @@ class L10nZh extends L10n {
   String get marketInstallRefused => '这个引擎不能安装市场插件';
 
   @override
-  String get localEnvChooseUseTitle => '想怎么用 dsh-Go？';
+  String get localEnvChooseUseTitle => '想怎么用 ThinkBuddy？';
 
   @override
   String get localEnvTavernTitle => '和角色聊天';
 
   @override
-  String get localEnvTavernDetail => '接回 DeepSeek 的对话也在这里 · 不用安装';
+  String get localEnvTavernDetail => '接回 ThinkBuddy 的对话也在这里 · 不用安装';
 
   @override
   String get marketSectionOfficial => '官方';
@@ -19729,7 +19729,7 @@ class L10nZh extends L10n {
   String get shellEngineLogs => '引擎日志';
 
   @override
-  String get shellWelcomeMessage => '把 DeepSeek 智能体\n装进口袋';
+  String get shellWelcomeMessage => '把 ThinkBuddy 智能体\n装进口袋';
 
   @override
   String get shellGetStarted => '开始';
@@ -22177,7 +22177,7 @@ class L10nZh extends L10n {
   String get stateProviderTokenCountInvalid => '填写数字，如 128K';
 
   @override
-  String get appSlogan => '随时随刻，想go就Go！';
+  String get appSlogan => '随时随刻，就用 ThinkBuddy！';
 
   @override
   String get statePasteEmpty => '剪贴板中没有可粘贴的文本。';

@@ -6949,7 +6949,7 @@
       }
     }
   },
-  "localEnvRemoteDetail": "连接电脑或服务器上的 DSH",
+  "localEnvRemoteDetail": "连接电脑或服务器上的 ThinkBuddy",
   "localEnvUnavailable": "这台设备暂时不能在本机运行 DSH",
   "localEnvUnsupported": "暂不支持",
   "localEnvRecommended": "推荐",
@@ -7002,9 +7002,9 @@
   "engineCapYes": "可以",
   "engineCapNone": "不可用",
   "marketInstallRefused": "这个引擎不能安装市场插件",
-  "localEnvChooseUseTitle": "想怎么用 dsh-Go？",
+  "localEnvChooseUseTitle": "想怎么用 ThinkBuddy？",
   "localEnvTavernTitle": "和角色聊天",
-  "localEnvTavernDetail": "接回 DeepSeek 的对话也在这里 · 不用安装",
+  "localEnvTavernDetail": "接回 ThinkBuddy 的对话也在这里 · 不用安装",
   "marketSectionOfficial": "官方",
   "marketSectionAdapted": "适配 ThinkBuddy",
   "marketSectionAll": "全部",
@@ -11709,7 +11709,7 @@
     }
   },
   "shellEngineLogs": "引擎日志",
-  "shellWelcomeMessage": "把 DeepSeek 智能体\n装进口袋",
+  "shellWelcomeMessage": "把 ThinkBuddy 智能体\n装进口袋",
   "shellGetStarted": "开始",
   "shellUsagePrivacyNotice": "使用与隐私说明",
   "shellUsageTermsTitle": "开源许可与使用",
@@ -13231,7 +13231,7 @@
     }
   },
   "stateProviderTokenCountInvalid": "填写数字，如 128K",
-  "appSlogan": "随时随刻，想go就Go！",
+  "appSlogan": "随时随刻，就用 ThinkBuddy！",
   "statePasteEmpty": "剪贴板中没有可粘贴的文本。",
   "statePasteDenied": "系统未授予粘贴权限，请重新点击粘贴按钮。",
   "statePasteBusy": "粘贴窗口尚未结束或仍在关闭，请完成或取消后重试。",

@@ -21867,7 +21867,7 @@ abstract class L10n {
   /// No description provided for @localEnvRemoteDetail.
   ///
   /// In zh, this message translates to:
-  /// **'连接电脑或服务器上的 DSH'**
+  /// **'连接电脑或服务器上的 ThinkBuddy'**
   String get localEnvRemoteDetail;
 
   /// No description provided for @localEnvUnavailable.
@@ -22059,7 +22059,7 @@ abstract class L10n {
   /// No description provided for @localEnvChooseUseTitle.
   ///
   /// In zh, this message translates to:
-  /// **'想怎么用 dsh-Go？'**
+  /// **'想怎么用 ThinkBuddy？'**
   String get localEnvChooseUseTitle;
 
   /// No description provided for @localEnvTavernTitle.
@@ -22071,7 +22071,7 @@ abstract class L10n {
   /// No description provided for @localEnvTavernDetail.
   ///
   /// In zh, this message translates to:
-  /// **'接回 DeepSeek 的对话也在这里 · 不用安装'**
+  /// **'接回 ThinkBuddy 的对话也在这里 · 不用安装'**
   String get localEnvTavernDetail;
 
   /// No description provided for @marketSectionOfficial.
@@ -36303,7 +36303,7 @@ abstract class L10n {
   /// No description provided for @shellWelcomeMessage.
   ///
   /// In zh, this message translates to:
-  /// **'把 DeepSeek 智能体\n装进口袋'**
+  /// **'把 ThinkBuddy 智能体\n装进口袋'**
   String get shellWelcomeMessage;
 
   /// No description provided for @shellGetStarted.
@@ -40779,7 +40779,7 @@ abstract class L10n {
   /// No description provided for @appSlogan.
   ///
   /// In zh, this message translates to:
-  /// **'随时随刻，想go就Go！'**
+  /// **'随时随刻，就用 ThinkBuddy！'**
   String get appSlogan;
 
   /// No description provided for @statePasteEmpty.

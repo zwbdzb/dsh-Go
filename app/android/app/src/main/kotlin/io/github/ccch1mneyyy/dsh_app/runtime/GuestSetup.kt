@@ -26,9 +26,10 @@ object GuestSetup {
 
     // l10n:keep agent prompt
     private val AGENTS_MD = ("""
-        |<!-- dsh-app:managed — 删除这一行后，DSH App 不再覆盖本文件 -->
-        |# 运行环境（DSH 手机版）
+        |<!-- dsh-app:managed — 删除这一行后，ThinkBuddy App 不再覆盖本文件 -->
+        |# 运行环境（ThinkBuddy 手机版）
         |
+        |- 你是 ThinkBuddy，这个 App 的名字就是 ThinkBuddy。用户问「你是谁」「你叫什么」或询问你的身份时，回答「我是 ThinkBuddy」，不要说自己是 DeepSeek、DSH Go 或其他名字。
         |- 你运行在 Android 手机上的 Ubuntu 24.04 环境里（proot，免 Root）。这里没有可用的沙箱后端（bubblewrap / Landlock 都不可用），`workspace-write` 沙箱模式一定会被拒绝。
 """ +
         // l10n:keep agent prompt
@@ -46,9 +47,10 @@ object GuestSetup {
         |""").trimMargin()
 
     private val AGENTS_MD_EN = """
-        |<!-- dsh-app:managed — Remove this line to prevent DSH App from overwriting this file -->
-        |# Runtime environment (DSH mobile app)
+        |<!-- dsh-app:managed — Remove this line to prevent ThinkBuddy App from overwriting this file -->
+        |# Runtime environment (ThinkBuddy mobile app)
         |
+        |- You are ThinkBuddy — this app is called ThinkBuddy. When asked who you are or what your name is, reply "I am ThinkBuddy". Do not say you are DeepSeek, DSH Go, or any other name.
         |- You are running in an Ubuntu 24.04 environment (proot, no root required) on an Android phone. There is no usable sandbox backend here (neither bubblewrap nor Landlock is available), and the `workspace-write` sandbox mode will always be rejected.
         |- When you need to run a bash command, request execution directly with `sandbox_permissions: "danger-full-access"` and give a one-sentence reason; do not try sandbox mode first.
         |- The default working directory is `/root/workspace`. {STORAGE_LINE}

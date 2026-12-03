@@ -12458,7 +12458,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get localEnvRemoteDetail => 'Use DSH on your computer or server';
+  String get localEnvRemoteDetail => 'Use ThinkBuddy on your computer or server';
 
   @override
   String get localEnvUnavailable => 'DSH can\'t run on this device yet';
@@ -12562,13 +12562,13 @@ class L10nEn extends L10n {
   String get marketInstallRefused => 'This engine can\'t install market plugins';
 
   @override
-  String get localEnvChooseUseTitle => 'How will you use dsh-Go?';
+  String get localEnvChooseUseTitle => 'How will you use ThinkBuddy?';
 
   @override
   String get localEnvTavernTitle => 'Chat with characters';
 
   @override
-  String get localEnvTavernDetail => 'Bring DeepSeek chats over here too · nothing to install';
+  String get localEnvTavernDetail => 'Bring ThinkBuddy chats over here too · nothing to install';
 
   @override
   String get marketSectionOfficial => 'Official';
@@ -20832,7 +20832,7 @@ class L10nEn extends L10n {
   String get shellEngineLogs => 'Engine logs';
 
   @override
-  String get shellWelcomeMessage => 'The DeepSeek agent,\nin your pocket';
+  String get shellWelcomeMessage => 'The ThinkBuddy agent,\nin your pocket';
 
   @override
   String get shellGetStarted => 'Start';
@@ -23451,7 +23451,7 @@ class L10nEn extends L10n {
   String get stateProviderTokenCountInvalid => 'Enter a number, like 128K';
 
   @override
-  String get appSlogan => 'Anytime, anywhere. Just Go!';
+  String get appSlogan => 'Anytime, anywhere. ThinkBuddy!';
 
   @override
   String get statePasteEmpty => 'The clipboard has no text to paste.';
