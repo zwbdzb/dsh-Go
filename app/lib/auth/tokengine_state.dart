@@ -14,15 +14,19 @@ class TokengineState {
     this.loggedIn = false,
     this.signingIn = false,
     this.name = '',
+    this.avatarUrl,
     this.endpoint = '',
     this.lastError = '',
     this.modelCount = 0,
   });
 
+  static const _sentinel = Object();
+
   final bool loaded;
   final bool loggedIn;
   final bool signingIn;
   final String name;
+  final String? avatarUrl;
   final String endpoint;
   final String lastError;
   final int modelCount;
@@ -32,6 +36,7 @@ class TokengineState {
     bool? loggedIn,
     bool? signingIn,
     String? name,
+    Object? avatarUrl = _sentinel,
     String? endpoint,
     String? lastError,
     int? modelCount,
@@ -40,6 +45,7 @@ class TokengineState {
     loggedIn: loggedIn ?? this.loggedIn,
     signingIn: signingIn ?? this.signingIn,
     name: name ?? this.name,
+    avatarUrl: identical(avatarUrl, _sentinel) ? this.avatarUrl : avatarUrl as String?,
     endpoint: endpoint ?? this.endpoint,
     lastError: lastError ?? this.lastError,
     modelCount: modelCount ?? this.modelCount,
@@ -69,6 +75,7 @@ class TokengineController extends Notifier<TokengineState> {
         loaded: true,
         loggedIn: account.loggedIn,
         name: account.name,
+        avatarUrl: account.avatarUrl,
         endpoint: account.endpoint,
         modelCount: account.modelCount,
         // 登录刚完成的事件也走这里：签入中只在引擎侧仍无会话时保持。
@@ -91,6 +98,12 @@ class TokengineController extends Notifier<TokengineState> {
         state = state.copyWith(signingIn: false, lastError: error.toString());
       }
     }
+  }
+
+  /// 退出登录：清掉原生会话并刷新，RootGate 会自动回到登录门。
+  Future<void> signOut() async {
+    await ref.read(tokengineBridgeProvider).logout();
+    await _refresh();
   }
 
   void _onEvent(Map<Object?, Object?> event) {

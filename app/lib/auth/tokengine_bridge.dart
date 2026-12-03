@@ -6,19 +6,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 通道只承载登录编排与会话读取；把 Tokengine 注册成本机 DSH 自定义
 /// provider 的逻辑在 tokengine_provision.dart（需要一条引擎连接）。
 class TokengineAccount {
-  const TokengineAccount({required this.loggedIn, this.name = '', this.endpoint = '', this.modelCount = 0});
+  const TokengineAccount({
+    required this.loggedIn,
+    this.name = '',
+    this.avatarUrl,
+    this.endpoint = '',
+    this.modelCount = 0,
+  });
 
-  static TokengineAccount fromMap(Map<Object?, Object?> map) => TokengineAccount(
-    loggedIn: map['logged_in'] == true,
-    name: (map['name'] as String?) ?? '',
-    endpoint: (map['endpoint'] as String?) ?? '',
-    modelCount: (map['model_count'] as int?) ?? 0,
-  );
+  static TokengineAccount fromMap(Map<Object?, Object?> map) {
+    final avatar = (map['avatar_url'] as String?)?.trim() ?? '';
+    return TokengineAccount(
+      loggedIn: map['logged_in'] == true,
+      name: (map['name'] as String?) ?? '',
+      avatarUrl: avatar.isEmpty ? null : avatar,
+      endpoint: (map['endpoint'] as String?) ?? '',
+      modelCount: (map['model_count'] as int?) ?? 0,
+    );
+  }
 
   final bool loggedIn;
 
-  /// 「我的」页展示用的可读名（手机号或 Tokengine）。
+  /// 「我的」页展示用的可读名（昵称、手机号或 Tokengine）。
   final String name;
+  final String? avatarUrl;
   final String endpoint;
   final int modelCount;
 }
@@ -70,6 +81,9 @@ class TokengineBridge {
 
   /// 启动一次登录（原生侧打开系统浏览器）；结果经 [events] 送回。
   Future<void> login() => _methods.invokeMethod<void>('login');
+
+  /// 退出登录：清掉原生会话，随后由状态层刷新登录态。
+  Future<void> logout() => _methods.invokeMethod<void>('logout');
 
   /// 当前会话；未登录返回 null。
   Future<TokengineSession?> readSession() async {

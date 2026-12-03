@@ -36,6 +36,11 @@ class _FakeBridge implements TokengineBridge {
   }
 
   @override
+  Future<void> logout() async {
+    loggedIn = false;
+  }
+
+  @override
   Future<TokengineSession?> readSession() async => null;
 }
 

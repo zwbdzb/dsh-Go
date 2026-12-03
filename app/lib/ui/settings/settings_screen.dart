@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../auth/tokengine_state.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
@@ -23,6 +25,7 @@ import '../../state/ui_mode_state.dart';
 import '../../state/update_state.dart';
 import '../account/account_page.dart';
 import '../account/account_widgets.dart';
+import '../auth/tokengine_account_page.dart';
 import '../chat/balance_widgets.dart' show formatMoney;
 import '../common/ask_ai.dart';
 import '../common/overview_card.dart';
@@ -375,11 +378,11 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// The hub's overview card: who is paying (DeepSeek account or API Key) and
-/// the balance, with the engine's state underneath. The card opens 账号, the
-/// engine line opens 引擎. With no runtime on this phone and a remote host in
-/// use there is nothing here to sign in to: the card shows that host and
-/// opens 远程主机.
+/// The hub's overview card. On Android it shows the signed-in Tokengine
+/// account; other platforms keep the engine's DeepSeek account / API Key card.
+/// The engine's state is underneath. The card opens 账号, the engine line
+/// opens 引擎. With no runtime on this phone and a remote host in use there is
+/// nothing here to sign in to: the card shows that host and opens 远程主机.
 class SettingsOverview extends ConsumerStatefulWidget {
   const SettingsOverview({super.key});
 
@@ -411,6 +414,7 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
     final colors = DshColors.of(context);
     final active = ref.watch(activeHostProvider);
     final remoteOnly = runtime.status.runtimeMissing && !active.isLocal;
+    final tok = Platform.isAndroid ? ref.watch(tokengineProvider) : null;
 
     // The account's wallets when signed in; otherwise the key's balance.
     final money = account.signedIn && wallets != null ? balanceFromAccount(wallets) : balance.balance;
@@ -428,41 +432,56 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
     var mono = false;
     // Set when the card shows the remote host: its link state.
     String? hostLink;
-    switch (account.phase) {
-      case AccountPhase.signedIn:
-        leading = AccountAvatar(profile: account.profile, size: OverviewCard.avatarSize);
-        title = account.profile?.displayName ?? l10n.hubSettingsAccount;
-        subtitle = balanceLine ?? account.profile?.contact ?? l10n.commonSignedIn;
-      case AccountPhase.signingIn:
-        leading = const OverviewGlyph(AppIcons.apiKey);
-        title = l10n.hubSettingsAccount;
-        subtitle = l10n.hubSettingsSigningIn;
-      case _ when remoteOnly:
-        final link = HostStatusView.ofLink(ref.watch(hostLinkStatusProvider(active)).value ?? HostLinkStatus.idle);
-        leading = OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind));
-        title = ref.watch(hostNameProvider(active)) ?? l10n.commonRemoteHost;
-        subtitle = [l10n.commonRemoteHost, link.label].join(' · ');
-        warn = link.tone == StatusTone.error || link.tone == StatusTone.warn;
-        hostLink = link.label;
-      case _ when settings.hasApiKey:
-        leading = const OverviewGlyph(AppIcons.apiKey);
-        title = l10n.hubSettingsApiKey;
-        if (balance.status == BalanceStatus.invalidKey) {
-          subtitle = l10n.hubSettingsInvalidKey;
-          warn = true;
-        } else {
-          subtitle = balanceLine ?? maskApiKey(settings.apiKey);
-          mono = balanceLine == null;
-          warn = low;
-        }
-      case AccountPhase.unsupported:
-        leading = const OverviewGlyph(AppIcons.apiKey);
-        title = l10n.hubSettingsNoApiKey;
-        subtitle = l10n.hubSettingsApiKeyHint;
-      case AccountPhase.signedOut || AccountPhase.unknown:
-        leading = const OverviewGlyph(AppIcons.apiKey);
-        title = l10n.hubSettingsSignInAccount;
-        subtitle = l10n.hubSettingsOrApiKey;
+    if (tok != null) {
+      final name = tok.name.trim().isEmpty ? 'Tokengine' : tok.name.trim();
+      leading = AccountAvatar(
+        profile: AccountProfile(id: name, name: name, contact: name, avatarUrl: tok.avatarUrl),
+        size: OverviewCard.avatarSize,
+      );
+      title = name;
+      subtitle = tok.loggedIn
+          ? l10n.commonSignedIn
+          : tok.loaded
+          ? l10n.thinkBuddyLoginAction
+          : l10n.thinkBuddyPreparing;
+      warn = !tok.loggedIn;
+    } else {
+      switch (account.phase) {
+        case AccountPhase.signedIn:
+          leading = AccountAvatar(profile: account.profile, size: OverviewCard.avatarSize);
+          title = account.profile?.displayName ?? l10n.hubSettingsAccount;
+          subtitle = balanceLine ?? account.profile?.contact ?? l10n.commonSignedIn;
+        case AccountPhase.signingIn:
+          leading = const OverviewGlyph(AppIcons.apiKey);
+          title = l10n.hubSettingsAccount;
+          subtitle = l10n.hubSettingsSigningIn;
+        case _ when remoteOnly:
+          final link = HostStatusView.ofLink(ref.watch(hostLinkStatusProvider(active)).value ?? HostLinkStatus.idle);
+          leading = OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind));
+          title = ref.watch(hostNameProvider(active)) ?? l10n.commonRemoteHost;
+          subtitle = [l10n.commonRemoteHost, link.label].join(' · ');
+          warn = link.tone == StatusTone.error || link.tone == StatusTone.warn;
+          hostLink = link.label;
+        case _ when settings.hasApiKey:
+          leading = const OverviewGlyph(AppIcons.apiKey);
+          title = l10n.hubSettingsApiKey;
+          if (balance.status == BalanceStatus.invalidKey) {
+            subtitle = l10n.hubSettingsInvalidKey;
+            warn = true;
+          } else {
+            subtitle = balanceLine ?? maskApiKey(settings.apiKey);
+            mono = balanceLine == null;
+            warn = low;
+          }
+        case AccountPhase.unsupported:
+          leading = const OverviewGlyph(AppIcons.apiKey);
+          title = l10n.hubSettingsNoApiKey;
+          subtitle = l10n.hubSettingsApiKeyHint;
+        case AccountPhase.signedOut || AccountPhase.unknown:
+          leading = const OverviewGlyph(AppIcons.apiKey);
+          title = l10n.hubSettingsSignInAccount;
+          subtitle = l10n.hubSettingsOrApiKey;
+      }
     }
     final dsh = runtime.status.dshVersion;
     // The card is 账号's way in (its title is whoever is signed in).
@@ -482,7 +501,13 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
         semanticLabel: hostLink != null
             ? l10n.hubSettingsHostSemantics(title, hostLink)
             : l10n.hubSettingsAccountSemantics(title, subtitle),
-        onTap: () => _push(hostLink != null ? const RemoteScreen() : const AccountPage()),
+        onTap: () => _push(
+          hostLink != null
+              ? const RemoteScreen()
+              : tok != null
+              ? const TokengineAccountPage()
+              : const AccountPage(),
+        ),
         footer: OverviewFooter(
           tone: engine.tone,
           text: [l10n.hubSettingsEngine, engine.label, if (dsh != null) 'DSH $dsh'].join(' · '),

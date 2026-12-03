@@ -61,7 +61,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('工作'), findsWidgets);
-    expect(find.text('伙伴小屋'), findsOneWidget);
+    // 伙伴小屋 is kept off the front end: no mode row and no label anywhere.
+    expect(find.text('伙伴小屋'), findsNothing);
+    expect(find.byKey(const ValueKey('mode-row-companion')), findsNothing);
     expect(find.text('酒馆'), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('mode-row-tavern')));

@@ -31,6 +31,12 @@ Widget appModePage(AppMode mode) => switch (mode) {
 
 const _modeRoutePrefix = 'mode:';
 
+/// Modes the front end offers. 伙伴小屋 keeps its own page, home-screen widget
+/// and deep link, but is no longer an entry in the app's UI (mode rows and
+/// startup choices). The enum and [appModePage] still answer for a startup
+/// mode saved before it was hidden.
+const visibleAppModes = <AppMode>[AppMode.work, AppMode.tavern];
+
 /// Shows [mode]: back to the home, then that mode's page carried in over it on a
 /// soft wave of the theme's colour (Libraries.dev Distortion waves).
 void openAppMode(BuildContext context, AppMode mode) {
@@ -102,7 +108,7 @@ class ModeSheet extends ConsumerWidget {
           SheetGroup(
             margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
             children: [
-              for (final mode in AppMode.values)
+              for (final mode in visibleAppModes)
                 Semantics(
                   key: ValueKey('mode-row-${mode.name}'),
                   selected: mode == current,
@@ -127,7 +133,7 @@ class ModeSheet extends ConsumerWidget {
                 key: const ValueKey('mode-startup'),
                 title: l10n.modeStartup,
                 tinted: false,
-                segments: [for (final mode in AppMode.values) PillSegment(mode, appModeShortLabel(l10n, mode))],
+                segments: [for (final mode in visibleAppModes) PillSegment(mode, appModeShortLabel(l10n, mode))],
                 selected: startup,
                 onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
               ),

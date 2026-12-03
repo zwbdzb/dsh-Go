@@ -16,6 +16,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # ── 缓存：首次运行全部为空，之后每次都能省几十分钟 ──
+      # runtime/.cache：下载缓存，runtime.yml 用同一套 key 命名，hash 覆盖 build-runtime.sh + locks
+      # ~/.gradle/caches + wrapper：Gradle 依赖和 gradle-9.3.1-all.zip
+      # NDK 28.2.13676358：sdkmanager 一次下载约 2–3 GB，后面命中就跳过安装
+      # ~/.pub-cache：Flutter pub get 依赖
+      - name: Restore the runtime download cache
+        id: runtime-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: runtime/.cache
+          key: phone-runtime-downloads-v1-${{ hashFiles('runtime/build-runtime.sh', 'runtime/locks/**') }}
+          restore-keys: phone-runtime-downloads-v1-
+
+      - name: Restore the Gradle cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: phone-gradle-v1-${{ hashFiles('app/android/**/*.gradle.kts', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
+          restore-keys: phone-gradle-v1-
+
+      - name: Restore pub cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.pub-cache
+          key: phone-pub-v1-${{ hashFiles('app/pubspec.lock') }}
+          restore-keys: phone-pub-v1-
+
+      - name: Restore the pinned Android NDK
+        id: ndk-cache
+        uses: actions/cache/restore@v4
+        with:
+          # ubuntu-24 runner + android-actions/setup-android@v3 默认写到这里
+          path: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: phone-ndk-28.2.13676358
+
       - name: Apply ThinkBuddy display-name replacement
         run: |
           python3 tooling/rebrand.py --apply
@@ -32,7 +69,8 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install the pinned Android NDK
+      - name: Install the pinned Android NDK (only when the cache missed)
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
         run: sdkmanager "ndk;28.2.13676358"
 
       - name: Set up Flutter
@@ -52,6 +90,35 @@ jobs:
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
           tooling/build-apk.sh --no-companion --no-star
+
+      # ── 保存缓存（只有 cache miss 才保存，命中了就节省写回时间）──
+      - name: Save the runtime download cache
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: runtime/.cache
+          key: ${{ steps.runtime-cache.outputs.cache-primary-key }}
+
+      - name: Save the Gradle cache
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: phone-gradle-v1-${{ hashFiles('app/android/**/*.gradle.kts', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
+
+      - name: Save pub cache
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.pub-cache
+          key: phone-pub-v1-${{ hashFiles('app/pubspec.lock') }}
+
+      - name: Save the pinned Android NDK
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: phone-ndk-28.2.13676358
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -14,8 +14,8 @@ import '../theme/theme.dart';
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 28, this.color, this.tile = false});
 
-  /// Height of the glyph (its width is [aspect] × this), or the side of the tile when
-  /// [tile] is true.
+  /// Height of the glyph's ink (its width is [aspect] × this), or the side of
+  /// the tile when [tile] is true.
   final double size;
 
   /// A flat tint instead of the colour glyph. Ignored on a tile.
@@ -24,8 +24,12 @@ class BrandMark extends StatelessWidget {
   /// Draw the launcher tile (splash, about, update).
   final bool tile;
 
-  /// Width / height of the glyph.
-  static const double aspect = 1;
+  /// Width / height of the glyph's ink. The source is square, but its visible
+  /// owl is 227 × 214; keeping this ratio avoids a squat, clipped mark.
+  static const double aspect = 227 / 214;
+
+  /// Crop the source's transparent margin so [size] measures the visible owl.
+  static const double _inkZoom = 432 / 214;
 
   /// The owl is centred in the square source image.
   static const visualCentre = Offset(0.5, 0.5);
@@ -45,6 +49,12 @@ class BrandMark extends StatelessWidget {
       color: tile ? null : color ?? scheme.primary,
       colorBlendMode: BlendMode.srcIn,
     );
+    // Crop only the transparent source margin. The box follows the ink's real
+    // aspect ratio, so the owl stays proportional in every placement.
+    final art = ClipRect(
+      clipBehavior: Clip.antiAlias,
+      child: Transform.scale(scale: _inkZoom, child: owl),
+    );
     return Semantics(
       label: AppInfo.wordmark,
       image: true,
@@ -61,9 +71,9 @@ class BrandMark extends StatelessWidget {
                   colors: [Color(0xFF9AB0E8), Color(0xFF405AAD)],
                 ),
               ),
-              child: owl,
+              child: art,
             )
-          : SizedBox(width: size * aspect, height: size, child: owl),
+          : SizedBox(width: size * aspect, height: size, child: art),
     );
   }
 }
@@ -72,7 +82,8 @@ class BrandMark extends StatelessWidget {
 ///
 /// Everything follows the word's size (0.95 × [height] by default, times the app's
 /// text scale):
-/// - the glyph is [glyphScale] × the word's size tall;
+/// - the glyph is [glyphScale] × the word's size tall, with the owl's ink
+///   filling that box (the launcher art's clear margin is cropped);
 /// - its visual centre ([BrandMark.visualCentre]) sits on the centre of the word's
 ///   main band: the x-height for a lowercase word (「dsh-go」), the cap height for
 ///   capitals (「DSH」);

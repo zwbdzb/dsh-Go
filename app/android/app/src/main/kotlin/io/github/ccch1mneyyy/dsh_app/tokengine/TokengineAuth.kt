@@ -71,20 +71,22 @@ object TokengineAuth {
         } ?: false
     }.getOrDefault(false)
 
-    /** 给「我的」页展示用：{ logged_in, name, endpoint, model_count }。 */
+    /** 给「我的」页展示用：{ logged_in, name, avatar_url, endpoint, model_count }。 */
     fun accountInfo(context: Context): JSONObject {
         val root = JSONObject()
         val loggedIn = isLoggedIn(context)
         root.put("logged_in", loggedIn)
         if (!loggedIn) {
             root.put("name", "")
+            root.put("avatar_url", "")
             root.put("endpoint", "")
             root.put("model_count", 0)
             return root
         }
         runCatching {
             val data = JSONObject(sessionFile(context).readText())
-            root.put("name", data.optString("phone").ifBlank { "Tokengine" })
+            root.put("name", data.optString("name").ifBlank { data.optString("phone") }.ifBlank { "Tokengine" })
+            root.put("avatar_url", data.optString("avatar_url"))
             root.put("endpoint", data.optString("base_url"))
             root.put("model_count", data.optJSONArray("models")?.length() ?: 0)
         }
@@ -193,7 +195,23 @@ object TokengineAuth {
                 val (models, types, windows) = parseModels(modelsPayload)
                 if (models.isEmpty()) throw IllegalStateException("模型列表为空")
 
-                writeSession(appContext, aiToken, relayBase, models, types, windows, account.optString("phone"))
+                val accountName = listOf("nickname", "name", "username", "phone", "phone_number")
+                    .firstNotNullOfOrNull { key -> account.optString(key).trim().takeIf { it.isNotEmpty() } }
+                    .orEmpty()
+                val avatarUrl = listOf("avatar", "avatar_url", "avatarUrl", "head_img", "headimgurl", "picture", "photo")
+                    .firstNotNullOfOrNull { key -> account.optString(key).trim().takeIf { it.isNotEmpty() } }
+                    .orEmpty()
+                writeSession(
+                    appContext,
+                    aiToken,
+                    relayBase,
+                    models,
+                    types,
+                    windows,
+                    account.optString("phone"),
+                    accountName,
+                    avatarUrl,
+                )
                 onResult(Result(true, relayBase, models.size))
             } catch (exc: Throwable) {
                 onResult(Result(false, exc.message ?: exc.toString()))
@@ -413,11 +431,15 @@ object TokengineAuth {
         modelTypes: Map<String, Int>,
         windows: Map<String, Int>,
         phone: String,
+        name: String,
+        avatarUrl: String,
     ) {
         val root = JSONObject().apply {
             put("api_key", apiKey)
             put("base_url", baseUrl)
             put("phone", phone)
+            put("name", name)
+            put("avatar_url", avatarUrl)
             put("models", JSONArray().apply { models.forEach { put(it) } })
             put("model_types", JSONObject().apply {
                 modelTypes.forEach { (key, value) -> put(key, value) }
