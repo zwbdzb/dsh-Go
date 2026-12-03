@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../auth/tokengine_login_page.dart';
+import '../../auth/tokengine_state.dart';
 import '../../l10n/l10n.dart';
 import '../../launch/launch_state.dart';
 import '../../launch/startup_trace.dart';
@@ -46,13 +48,15 @@ import 'usage_upgrade_notice.dart';
 /// - Runtime missing → setup, which first asks 本机 or 远程主机 (welcome
 ///   first on a truly fresh install).
 /// - Runtime ready but nothing to talk to (no DeepSeek key, no custom provider
-///   on the local engine), and the user never chose "稍后设置" → key entry.
+///   on the local engine, no Tokengine sign-in), and the user never chose
+///   "稍后设置" → key entry.
 /// - Otherwise → home (`null`).
 OnboardingStep? initialOnboardingStep({
   required RuntimeStatus status,
   required bool hasApiKey,
   required OnboardingPrefs prefs,
   bool hasCustomProvider = false,
+  bool signedInToTokengine = false,
 }) {
   final installedCurrent = status.installedVersion != null && status.installedVersion == status.bundledVersion;
   final needsRuntime = switch (status.phase) {
@@ -64,7 +68,7 @@ OnboardingStep? initialOnboardingStep({
   // a remote host.
   if (prefs.setupStep case final resume?
       when !prefs.localDeclined && (installedCurrent || status.installedVersion == null)) {
-    final connected = hasApiKey || hasCustomProvider || prefs.keySkipped;
+    final connected = hasApiKey || hasCustomProvider || signedInToTokengine || prefs.keySkipped;
     return switch (resume) {
       SetupStep.appearance => OnboardingStep.appearance,
       SetupStep.access => OnboardingStep.access,
@@ -81,7 +85,7 @@ OnboardingStep? initialOnboardingStep({
     if (!runtimeStepAsks(status)) return OnboardingStep.runtime;
     return prefs.welcomeSeen ? OnboardingStep.runtime : OnboardingStep.welcome;
   }
-  if (!hasApiKey && !hasCustomProvider && !prefs.keySkipped) return OnboardingStep.apiKey;
+  if (!hasApiKey && !hasCustomProvider && !signedInToTokengine && !prefs.keySkipped) return OnboardingStep.apiKey;
   return null;
 }
 
@@ -134,6 +138,8 @@ class _RootGateState extends ConsumerState<RootGate> {
 
   ProviderContainer get _container => ProviderScope.containerOf(context, listen: false);
 
+  bool get _tokengineLoggedIn => Platform.isAndroid && ref.read(tokengineProvider).loggedIn;
+
   void _goTo(OnboardingStep? step) {
     if (!mounted) return;
     if (step == null) {
@@ -149,7 +155,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     unawaited(EngineControl.ensureStarted(_container));
     final settings = ref.read(settingsProvider);
     final prefs = ref.read(onboardingPrefsProvider);
-    _goTo(settings.hasModelAccess || prefs.keySkipped ? null : OnboardingStep.apiKey);
+    _goTo(settings.hasModelAccess || _tokengineLoggedIn || prefs.keySkipped ? null : OnboardingStep.apiKey);
   }
 
   void _afterKey() {
@@ -198,7 +204,8 @@ class _RootGateState extends ConsumerState<RootGate> {
   }
 
   void _afterAccess() {
-    final connected = ref.read(settingsProvider).hasModelAccess || ref.read(onboardingPrefsProvider).keySkipped;
+    final connected =
+        ref.read(settingsProvider).hasModelAccess || _tokengineLoggedIn || ref.read(onboardingPrefsProvider).keySkipped;
     if (connected) return _finishBeside();
     unawaited(_prefs.setSetupStep(SetupStep.connect));
     _goTo(OnboardingStep.apiKey);
@@ -222,7 +229,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     _leaveBeside();
     final settings = ref.read(settingsProvider);
     final prefs = ref.read(onboardingPrefsProvider);
-    _goTo(settings.hasModelAccess || prefs.keySkipped ? null : OnboardingStep.apiKey);
+    _goTo(settings.hasModelAccess || _tokengineLoggedIn || prefs.keySkipped ? null : OnboardingStep.apiKey);
   }
 
   void _leaveBeside() {
@@ -321,6 +328,10 @@ class _RootGateState extends ConsumerState<RootGate> {
     final settings = ref.watch(settingsProvider);
     final runtime = ref.watch(localRuntimeProvider.select((s) => (status: s.status, loaded: s.loaded)));
     final prefs = ref.watch(onboardingPrefsProvider);
+    // Tokengine 的原生授权插件目前只在 Android 提供；其他平台保持 develop 原有流程。
+    final tok = Platform.isAndroid
+        ? ref.watch(tokengineProvider)
+        : const TokengineState(loaded: true, loggedIn: true);
     // The last host comes back while the splash shows, so a phone without
     // the runtime doesn't open on 本机 for a frame before its remote host.
     ref.read(activeHostProvider);
@@ -365,9 +376,14 @@ class _RootGateState extends ConsumerState<RootGate> {
     if (runtime.status.phase == RuntimePhase.running) _publishDiagnostics();
 
     final Widget child;
-    if (!settings.loaded || !runtime.loaded || !prefs.loaded) {
-      StartupTrace.mark('waiting: settings ${settings.loaded}, engine ${runtime.loaded}, setup ${prefs.loaded}');
+    if (!settings.loaded || !runtime.loaded || !prefs.loaded || !tok.loaded) {
+      StartupTrace.mark(
+        'waiting: settings ${settings.loaded}, engine ${runtime.loaded}, setup ${prefs.loaded}, tokengine ${tok.loaded}',
+      );
       child = const _Splash();
+    } else if (!tok.loggedIn) {
+      // Tokengine 登录门：登录之前不进引导，也不拉引擎（登录门在引擎之前）。
+      child = const TokengineLoginPage();
     } else {
       if (!_decided) {
         _decided = true;
@@ -375,6 +391,7 @@ class _RootGateState extends ConsumerState<RootGate> {
           status: runtime.status,
           hasApiKey: settings.hasApiKey,
           hasCustomProvider: settings.customProviderIds.isNotEmpty,
+          signedInToTokengine: tok.loggedIn,
           prefs: prefs,
         );
         _chooseRuntime = runtimeStepAsks(runtime.status);
@@ -418,7 +435,7 @@ class _RootGateState extends ConsumerState<RootGate> {
         StartupTrace.mark('first page');
         final launch = LaunchController.active.value;
         if (launch == null) return StartupTrace.finished();
-        launch.ready(waitsForEngine: ref.read(activeHostProvider).isLocal);
+        launch.ready(waitsForEngine: child is TokengineLoginPage ? false : ref.read(activeHostProvider).isLocal);
       });
     }
     return AnimatedSwitcher(

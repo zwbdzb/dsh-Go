@@ -27,6 +27,7 @@ object DshFlutterEngine {
         val appContext = context.applicationContext
         return FlutterEngine(appContext).also { engine ->
             val runtime = RuntimePlugin()
+            engine.plugins.add(io.github.ccch1mneyyy.dsh_app.tokengine.TokenginePlugin())
             engine.plugins.add(runtime)
             engine.plugins.add(PhonePlugin())
             engine.plugins.add(NotifyPlugin())

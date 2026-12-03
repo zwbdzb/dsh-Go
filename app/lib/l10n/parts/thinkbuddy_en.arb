@@ -1,0 +1,7 @@
+{
+  "thinkBuddyLoginSubtitle": "Sign in with your Tokengine account to start chatting on your phone.",
+  "thinkBuddyLoginAction": "Sign in with Tokengine",
+  "thinkBuddyLoginBrowserHint": "The sign-in page is open in your browser. Complete authorization to continue.",
+  "thinkBuddyLoginFailed": "Sign-in failed: {message}",
+  "thinkBuddyPreparing": "Preparing ThinkBuddy"
+}

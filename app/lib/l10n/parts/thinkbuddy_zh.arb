@@ -1,0 +1,14 @@
+{
+  "thinkBuddyLoginSubtitle": "使用 Tokengine 账号登录，在手机上开始对话。",
+  "thinkBuddyLoginAction": "使用 Tokengine 登录",
+  "thinkBuddyLoginBrowserHint": "已在系统浏览器中打开登录页，请完成授权。",
+  "thinkBuddyLoginFailed": "登录失败：{message}",
+  "@thinkBuddyLoginFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "thinkBuddyPreparing": "正在准备 ThinkBuddy"
+}
