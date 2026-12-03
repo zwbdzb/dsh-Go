@@ -75,7 +75,11 @@ Future<void> ensureTokengineDefaultModel(Ref ref) async {
   final settings = await ref.read(engineSettingsProvider.future);
   if (settings == null || !canEditDefaultModel(settings)) return;
   final current = defaultModelSelection(settings);
-  if (current?.provider == tokengineRoute && current.model == tokengineDefaultModel) return;
+  if (current != null &&
+      current.provider == tokengineRoute &&
+      current.model == tokengineDefaultModel) {
+    return;
+  }
 
   await ref.read(engineSettingsProvider.notifier).write(
     defaultModelSettingsNs,
