@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/connection_state.dart';
+import '../state/sessions_state.dart';
 import 'tokengine_bridge.dart';
 import 'tokengine_provision.dart';
 
@@ -143,6 +144,11 @@ class TokengineController extends Notifier<TokengineState> {
     if (event['event'] != 'result') return;
     if (event['ok'] == true) {
       state = state.copyWith(signingIn: false, lastError: '');
+      // 登录完成回到新对话：App 上次关掉时开着的那个对话是登录前的会话，模型
+      // 不是刚拿到的这个（[CurrentSessionController._restore] 在冷启动时就已经
+      // 把它打开）。留在这里的话，第一条消息会被那个旧会话的模型接管，用户只能
+      // 自己新开一个才用得上默认模型。旧对话仍在列表里，只是不再自动打开。
+      ref.read(currentSessionProvider.notifier).select(null);
       // 读回登录态后由 [_refresh] 触发注入，和冷启动走同一条路。
       unawaited(_refresh());
     } else {
