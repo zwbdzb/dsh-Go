@@ -55,8 +55,10 @@ Future<void> provisionTokengine(Ref ref) async {
   final client = ref.read(localConnectionProvider).value?.client;
   if (client == null) return;
   // The host publishes the connection before its mux is ready; settings read
-  // straight away can race the Host's own startup writes.
-  await client.mux.ready();
+  // straight away can race the Host's own startup writes. Bounded like the
+  // connection's own wait: a handshake that never lands must fail here rather
+  // than hold the only provisioning slot for the rest of the session.
+  await client.mux.ready(timeout: const Duration(seconds: 20));
   final session = await ref.read(tokengineBridgeProvider).readSession();
   if (session == null) return;
 
