@@ -365,7 +365,21 @@ void main() {
       await _check(tester, SettingsPageId.webSearch, () => pumpEngine(tester, const WebSearchSettingsPage()));
     });
     testWidgets('界面', (tester) async {
-      await _check(tester, SettingsPageId.interface, () => pumpEngine(tester, const InterfacePage()));
+      await _check(
+        tester,
+        SettingsPageId.interface,
+        () => pumpEngine(tester, const InterfacePage()),
+        // 网页模式 / 网页版在前端隐藏，索引保留但不在本页展示。
+        absent: {
+          'ui-mode',
+          'web-app',
+          'open-web',
+          'web-phone-layout',
+          'web-coding-view',
+          'web-collapse',
+          'web-busy-send',
+        },
+      );
     });
     testWidgets('隐私与分享', (tester) async {
       await _check(tester, SettingsPageId.privacy, () => pumpEngine(tester, const PrivacyPage()));

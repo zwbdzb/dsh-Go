@@ -21,7 +21,7 @@ import '../../state/plugins_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/system_actions_state.dart';
-import '../../state/ui_mode_state.dart';
+// import '../../state/ui_mode_state.dart'; // 网页模式在前端隐藏
 import '../../state/update_state.dart';
 import '../account/account_page.dart';
 import '../account/account_widgets.dart';
@@ -102,7 +102,6 @@ class SettingsScreen extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
     final android = ref.watch(androidSystemFeaturesProvider);
     final ios = ref.watch(operatingSystemProvider) == 'ios';
-    final uiMode = ref.watch(uiModeProvider.select((s) => s.mode));
     final host = ref.watch(activeHostProvider);
     Widget? text(String? value, {Color? color}) =>
         value == null ? null : Text(value, style: color == null ? null : TextStyle(color: color));
@@ -254,7 +253,6 @@ class SettingsScreen extends ConsumerWidget {
               icon: AppIcons.swap,
               tint: SettingsHues.general,
               spot: SettingsIndex.entry(SettingsPageId.interface),
-              value: Text(uiMode.label),
               onTap: () => _push(context, const InterfacePage()),
             ),
             const LanguageSettingsTile(tint: SettingsHues.general),

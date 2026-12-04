@@ -23,7 +23,7 @@ void main() {
     expect(state.web, isFalse);
   });
 
-  test('the choice is kept and the next launch opens straight into it', () async {
+  test('native is kept; a hidden web choice is not restored on the next launch', () async {
     SharedPreferences.setMockInitialValues({});
     final first = ProviderContainer();
     await _loaded(first);
@@ -34,7 +34,7 @@ void main() {
 
     final next = ProviderContainer();
     addTearDown(next.dispose);
-    expect((await _loaded(next)).mode, UiMode.web);
+    expect((await _loaded(next)).mode, UiMode.native);
   });
 
   test('an unknown stored value falls back to native', () async {

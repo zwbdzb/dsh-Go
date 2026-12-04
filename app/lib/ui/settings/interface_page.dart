@@ -13,23 +13,23 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/android_features.dart';
 import '../../state/app_mode_state.dart';
-import '../../state/engine_settings_state.dart';
+// import '../../state/engine_settings_state.dart'; // 网页版在前端隐藏
 import '../../state/quick_panel_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/table_tint_state.dart';
 import '../../state/ui_mode_state.dart';
-import '../engine_settings/namespace_copy.dart';
+// import '../engine_settings/namespace_copy.dart'; // 网页版在前端隐藏
 import '../modes/mode_switch.dart';
-import '../engine_settings/schema_form.dart';
+// import '../engine_settings/schema_form.dart'; // 网页版在前端隐藏
 import '../shell/page_frame.dart';
 import '../shell/quick_panel.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../web/dsh_web_launcher.dart';
+// import '../web/dsh_web_launcher.dart'; // 网页版在前端隐藏
 import 'quick_panel_items_sheet.dart';
 import 'settings_widgets.dart';
 
-SchemaFieldSpec _field(String ns, String key) => SchemaFieldSpec(ns, [key], copy: copyOf(ns, [key]));
+// SchemaFieldSpec _field(String ns, String key) => SchemaFieldSpec(ns, [key], copy: copyOf(ns, [key])); // 网页版在前端隐藏
 
 class InterfacePage extends ConsumerWidget {
   const InterfacePage({super.key});
@@ -48,10 +48,10 @@ class InterfacePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final mode = ref.watch(uiModeProvider.select((s) => s.mode));
+    // final mode = ref.watch(uiModeProvider.select((s) => s.mode)); // 网页模式在前端隐藏
     final settings = ref.watch(settingsProvider);
     final tableTint = ref.watch(tableTintProvider);
-    final engine = ref.watch(engineSettingsProvider).value;
+    // final engine = ref.watch(engineSettingsProvider).value; // 网页版在前端隐藏
     final quickPanel = ref.watch(quickPanelProvider);
     final startup = ref.watch(appModeProvider.select((s) => s.startup));
     final os = ref.watch(operatingSystemProvider);
@@ -72,27 +72,28 @@ class InterfacePage extends ConsumerWidget {
             ),
           ],
         ),
-        SettingsSection(
-          title: l10n.hubInterfaceHome,
-          spot: Spots.uiMode,
-          children: [
-            for (final m in UiMode.values)
-              Semantics(
-                checked: m == mode,
-                inMutuallyExclusiveGroup: true,
-                child: SettingsTile(
-                  key: ValueKey('ui-mode-${m.name}'),
-                  title: m.label,
-                  subtitle: m == UiMode.web ? l10n.hubInterfaceWebHint : null,
-                  trailing: SizedBox.square(
-                    dimension: 32,
-                    child: Icon(m == mode ? AppIcons.radioOn : AppIcons.radioOff, size: 24),
-                  ),
-                  onTap: () => choose(context, ref, m),
-                ),
-              ),
-          ],
-        ),
+        // 网页模式在前端隐藏：首页只保留原生，不再提供原生/网页切换。
+        // SettingsSection(
+        //   title: l10n.hubInterfaceHome,
+        //   spot: Spots.uiMode,
+        //   children: [
+        //     for (final m in UiMode.values)
+        //       Semantics(
+        //         checked: m == mode,
+        //         inMutuallyExclusiveGroup: true,
+        //         child: SettingsTile(
+        //           key: ValueKey('ui-mode-${m.name}'),
+        //           title: m.label,
+        //           subtitle: m == UiMode.web ? l10n.hubInterfaceWebHint : null,
+        //           trailing: SizedBox.square(
+        //             dimension: 32,
+        //             child: Icon(m == mode ? AppIcons.radioOn : AppIcons.radioOff, size: 24),
+        //           ),
+        //           onTap: () => choose(context, ref, m),
+        //         ),
+        //       ),
+        //   ],
+        // ),
         SettingsSection(
           title: l10n.hubStartPage,
           children: [
@@ -104,25 +105,25 @@ class InterfacePage extends ConsumerWidget {
             ),
           ],
         ),
-        SettingsSection(
-          title: l10n.commonWeb,
-          spot: Spots.webApp,
-          children: [
-            SettingsTile(
-              spot: Spots.openWeb,
-              // The active host's DSH Web; in 网页模式 it is the home underneath.
-              onTap: () => mode == UiMode.web
-                  ? Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst)
-                  : openDshWeb(context, ref),
-            ),
-            SettingsSwitchTile(
-              spot: Spots.webPhoneLayout,
-              subtitle: l10n.hubSettingsWebPhoneLayoutHint,
-              value: settings.webPhoneLayout,
-              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setWebPhoneLayout(v)),
-            ),
-          ],
-        ),
+        // 网页版在前端隐藏：打开网页版 / 手机布局不再展示。
+        // SettingsSection(
+        //   title: l10n.commonWeb,
+        //   spot: Spots.webApp,
+        //   children: [
+        //     SettingsTile(
+        //       spot: Spots.openWeb,
+        //       onTap: () => mode == UiMode.web
+        //           ? Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst)
+        //           : openDshWeb(context, ref),
+        //     ),
+        //     SettingsSwitchTile(
+        //       spot: Spots.webPhoneLayout,
+        //       subtitle: l10n.hubSettingsWebPhoneLayoutHint,
+        //       value: settings.webPhoneLayout,
+        //       onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setWebPhoneLayout(v)),
+        //     ),
+        //   ],
+        // ),
         SettingsSection(
           title: l10n.hubSettingsChat,
           children: [
@@ -237,25 +238,25 @@ class InterfacePage extends ConsumerWidget {
               ),
           ],
         ),
-        // The host's own: only once it has said what it keeps.
-        if (engine != null && namespaces.any(engine.served))
-          ...schemaFormGroups([
-            SchemaFormSection(
-              title: l10n.engineGeneralWebDisplay,
-              footer: l10n.engineGeneralWebOnlyHint,
-              fields: [
-                _field('ui-settings', 'enabled'),
-                _field('ui-chat', 'transcriptView'),
-                _field('ui-chat', 'collapseTiming'),
-                _field('ui-chat', 'performanceUsage'),
-              ],
-            ),
-            SchemaFormSection(
-              title: l10n.engineGeneralWebSending,
-              footer: l10n.engineGeneralWebOnlyHint,
-              fields: [_field('ui-conversation', 'busyEnter'), _field('ui-chat', 'linkOpening')],
-            ),
-          ], settings: engine),
+        // 网页版在前端隐藏：主机提供的「网页显示 / 网页发送」也不再展示。
+        // if (engine != null && namespaces.any(engine.served))
+        //   ...schemaFormGroups([
+        //     SchemaFormSection(
+        //       title: l10n.engineGeneralWebDisplay,
+        //       footer: l10n.engineGeneralWebOnlyHint,
+        //       fields: [
+        //         _field('ui-settings', 'enabled'),
+        //         _field('ui-chat', 'transcriptView'),
+        //         _field('ui-chat', 'collapseTiming'),
+        //         _field('ui-chat', 'performanceUsage'),
+        //       ],
+        //     ),
+        //     SchemaFormSection(
+        //       title: l10n.engineGeneralWebSending,
+        //       footer: l10n.engineGeneralWebOnlyHint,
+        //       fields: [_field('ui-conversation', 'busyEnter'), _field('ui-chat', 'linkOpening')],
+        //     ),
+        //   ], settings: engine),
       ],
     );
   }

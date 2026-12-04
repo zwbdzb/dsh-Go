@@ -53,6 +53,8 @@ class UiModeController extends Notifier<UiModeState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       mode = UiMode.values.asNameMap()[prefs.getString(key)] ?? UiMode.native;
+      // 网页模式在前端隐藏：旧版本存下的 web 不再在启动时恢复。
+      if (mode == UiMode.web) mode = UiMode.native;
     } catch (_) {
       // No preferences backend (tests) or an unreadable store: native.
     }
