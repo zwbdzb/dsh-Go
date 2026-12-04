@@ -89,8 +89,8 @@ List<Override> _withNewChatDefaults(List<Override> overrides) {
 }
 
 void main() {
-  // Everything at once: DeepSeek, both subscriptions (one signed in), three
-  // custom providers in three states.
+  // Three custom providers in three states; official and subscription rows
+  // are hidden for now (see ProvidersPage.build).
   goldenTall(
     'providers_list',
     height: 1080,

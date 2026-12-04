@@ -227,6 +227,39 @@ class AppIconArt {
 /// The brand glyph's three renderings (`assets/brand/glyph-*.svg`).
 enum AppIconGlyph { glassDark, glassLight, mono }
 
+/// ThinkBuddy owl silhouette in the launcher's 108 grid, from
+/// `res/drawable/ic_launcher_monochrome.xml`. Eyes and beak are holes
+/// (even-odd), so the tile's gradient shows through.
+class _OwlGlyph {
+  const _OwlGlyph._();
+
+  static final Path body = Path()
+    ..fillType = ui.PathFillType.evenOdd
+    ..moveTo(27, 24)
+    ..lineTo(46, 34)
+    ..cubicTo(50, 32.6, 54, 32, 58, 32)
+    ..cubicTo(62, 32, 66, 32.6, 70, 34)
+    ..lineTo(89, 24)
+    ..lineTo(85, 48)
+    ..cubicTo(90, 54, 93, 61, 93, 69)
+    ..cubicTo(93, 88, 77, 99, 58, 99)
+    ..cubicTo(39, 99, 23, 88, 23, 69)
+    ..cubicTo(23, 61, 26, 54, 31, 48)
+    ..close()
+    ..moveTo(43, 55)
+    ..cubicTo(37.477, 55, 37.477, 75, 43, 75)
+    ..cubicTo(48.523, 75, 48.523, 55, 43, 55)
+    ..close()
+    ..moveTo(73, 55)
+    ..cubicTo(67.477, 55, 67.477, 75, 73, 75)
+    ..cubicTo(78.523, 75, 78.523, 55, 73, 55)
+    ..close()
+    ..moveTo(49, 73)
+    ..lineTo(58, 84)
+    ..lineTo(67, 73)
+    ..close();
+}
+
 /// [icon] as the launcher shows it: [size] square, cut to [mask] (an outline
 /// in 0…1, see [AppIconState.mask]; a rounded square when null), with a
 /// hairline inside its edge so the light icon keeps its shape on a light card.
@@ -266,20 +299,13 @@ class _IconPainter extends CustomPainter {
         const Rect.fromLTWH(0, 0, 108, 108),
         Paint()..shader = ui.Gradient.linear(AppIconArt.start, AppIconArt.end, [art.from, art.to]),
       );
-    switch (art.glyph) {
-      case AppIconGlyph.mono:
-        final paint = Paint()..color = art.mono!;
-        canvas
-          ..drawPath(BrandGlyph.body, paint)
-          ..drawPath(BrandGlyph.bubble, paint);
-      case AppIconGlyph.glassDark || AppIconGlyph.glassLight:
-        final dark = art.glyph == AppIconGlyph.glassDark;
-        canvas
-          ..drawPath(BrandGlyph.body, Paint()..shader = dark ? BrandGlyph.tailDark : BrandGlyph.tailLight)
-          ..drawPath(BrandGlyph.fin, Paint()..shader = dark ? BrandGlyph.finDark : BrandGlyph.finLight)
-          ..drawPath(BrandGlyph.belly, Paint()..shader = dark ? BrandGlyph.bellyDark : BrandGlyph.bellyLight)
-          ..drawPath(BrandGlyph.bubble, Paint()..shader = dark ? BrandGlyph.bubbleDark : BrandGlyph.bubbleLight);
-    }
+    // ThinkBuddy owl instead of the old whale: same four tiles, same gradients.
+    final glyphPaint = switch (art.glyph) {
+      AppIconGlyph.mono => Paint()..color = art.mono!,
+      AppIconGlyph.glassDark => Paint()..shader = BrandGlyph.tailDark,
+      AppIconGlyph.glassLight => Paint()..shader = BrandGlyph.tailLight,
+    };
+    canvas.drawPath(_OwlGlyph.body, glyphPaint);
     canvas
       ..restore()
       // Half of it falls outside the clip: a 1 px line just inside the edge.

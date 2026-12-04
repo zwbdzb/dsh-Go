@@ -403,7 +403,8 @@ class _RootGateState extends ConsumerState<RootGate> {
           chooseRuntime: _chooseRuntime,
           beside: _beside,
           onLocal: _chooseRuntime ? _chooseLocal : null,
-          onTavern: _chooseRuntime ? _chooseTavern : null,
+          // 酒馆在前端隐藏：首启不再提供「和角色聊天」选项。
+          // onTavern: _chooseRuntime ? _chooseTavern : null,
           onAppearanceDone: _afterAppearance,
           onAccessDone: _afterAccess,
           onFinished: _afterFinishing,

@@ -25,16 +25,11 @@ Widget _app(Widget home) => ProviderScope(
 );
 
 void main() {
-  testWidgets('a launch opens straight into the startup mode, and back lands in 工作', (tester) async {
+  testWidgets('a saved 酒馆 startup is ignored: the launch opens 工作', (tester) async {
     SharedPreferences.setMockInitialValues({AppModeController.key: 'tavern'});
     await tester.pumpWidget(_app(const ModeLaunch(child: Text('工作首页'))));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TavernHomePage), findsOneWidget);
-    expect(find.text('林晚'), findsOneWidget);
-
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
     expect(find.byType(TavernHomePage), findsNothing);
     expect(find.text('工作首页'), findsOneWidget);
   });
@@ -61,18 +56,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('工作'), findsWidgets);
-    // 伙伴小屋 is kept off the front end: no mode row and no label anywhere.
+    // 伙伴小屋 and 酒馆 are kept off the front end: no mode row, startup choice or label.
     expect(find.text('伙伴小屋'), findsNothing);
+    expect(find.text('酒馆'), findsNothing);
     expect(find.byKey(const ValueKey('mode-row-companion')), findsNothing);
-    expect(find.text('酒馆'), findsWidgets);
-
-    await tester.tap(find.byKey(const ValueKey('mode-row-tavern')));
-    expect(opened, AppMode.tavern);
-
-    // 启动时进入 › 酒馆.
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('mode-startup')), matching: find.text('酒馆')));
-    await tester.pumpAndSettle();
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(AppModeController.key), 'tavern');
+    expect(find.byKey(const ValueKey('mode-row-tavern')), findsNothing);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('mode-startup')), matching: find.text('酒馆')),
+      findsNothing,
+    );
+    expect(opened, isNull);
   });
 }

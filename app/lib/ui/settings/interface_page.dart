@@ -66,7 +66,8 @@ class InterfacePage extends ConsumerWidget {
               key: const ValueKey('interface-startup-mode'),
               title: l10n.modeStartup,
               segments: [for (final m in visibleAppModes) PillSegment(m, appModeShortLabel(l10n, m))],
-              selected: startup,
+              // 隐藏前的启动值不再有对应按钮，归到工作避免空选中。
+              selected: visibleAppModes.contains(startup) ? startup : AppMode.work,
               onChanged: (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
             ),
           ],

@@ -68,8 +68,9 @@ class ProvidersPage extends ConsumerWidget {
           : Text(summary),
       children: [
         const NewChatDefaultsCard(),
-        _OfficialAccounts(openAi: official, openAiReady: officialReady),
-        if (legacy.isNotEmpty) _SubscriptionAccounts(statuses: legacy),
+        // 官方与订阅渠道暂时隐藏，只展示「自定义」；保留实现以便恢复。
+        // _OfficialAccounts(openAi: official, openAiReady: officialReady),
+        // if (legacy.isNotEmpty) _SubscriptionAccounts(statuses: legacy),
         if (view.value?.supported == false)
           FeatureMessage(
             icon: AppIcons.unsupported,
@@ -162,6 +163,8 @@ bool _officialModelsReady(AsyncValue<ModelCatalog?> catalog) {
 
 /// DeepSeek uses the app's account / API key locally and the catalog remotely.
 /// OpenAI is only added when the local bridge offers official ChatGPT sign-in.
+// 暂时不展示（见 build 中的注释），保留实现以便恢复。
+// ignore: unused_element
 class _OfficialAccounts extends ConsumerWidget {
   const _OfficialAccounts({required this.openAi, required this.openAiReady});
 
@@ -215,6 +218,8 @@ class _OfficialAccounts extends ConsumerWidget {
 /// 「订阅」: ChatGPT and Claude, signed in through the engine's bridge. Left
 /// out entirely when the engine has no bridge (older DSH, a remote host
 /// without it) or is not connected.
+// 暂时不展示（见 build 中的注释），保留实现以便恢复。
+// ignore: unused_element
 class _SubscriptionAccounts extends StatelessWidget {
   const _SubscriptionAccounts({required this.statuses});
 
@@ -230,6 +235,8 @@ class _SubscriptionAccounts extends StatelessWidget {
   );
 }
 
+// 暂时不展示（见 build 中的注释），保留实现以便恢复。
+// ignore: unused_element
 class _SubscriptionRow extends ConsumerWidget {
   const _SubscriptionRow({required this.status, this.ready = true});
 

@@ -3,9 +3,9 @@
 //
 //   share sheet        a lone `.dshgo` file or a share link → the share-code
 //                      importer (as if opened); a hosted conversation link →
-//                      its replay; a lone character card → 酒馆; anything
-//                      else → 新对话 with the text and attachments in the
-//                      composer, not sent
+//                      its replay; anything else → 新对话 with the text and
+//                      attachments in the composer, not sent
+//                      (酒馆已隐藏：角色卡与聊天导出不再走这里)
 //   launcher shortcut  新对话 / 语音输入 → 新对话 (listening) · a recent
 //                      conversation → that conversation, on its host
 //   Quick Settings     新对话
@@ -22,10 +22,9 @@
 // onboarding they are held, natively and in the bridges.
 
 import 'dart:async';
-import 'dart:io';
-
-import 'package:dsh_tavern/dsh_tavern.dart' show isDeepSeekExport;
-import 'package:flutter/foundation.dart' show compute;
+// import 'dart:io'; // 酒馆前端隐藏
+// import 'package:dsh_tavern/dsh_tavern.dart' show isDeepSeekExport; // 酒馆前端隐藏
+// import 'package:flutter/foundation.dart' show compute; // 酒馆前端隐藏
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,8 +42,8 @@ import '../../state/sessions_state.dart';
 import '../common/discard_guard.dart';
 import '../companion/companion_page.dart';
 import '../companion/companion_tasks_page.dart';
-import '../tavern/tavern_deepseek_import.dart';
-import '../tavern/tavern_intake.dart';
+// import '../tavern/tavern_deepseek_import.dart'; // 酒馆前端隐藏
+// import '../tavern/tavern_intake.dart'; // 酒馆前端隐藏
 
 /// Draws nothing. Put it once in the home shell's stack, next to [LinkHost].
 class SystemEntryHost extends ConsumerStatefulWidget {
@@ -98,25 +97,23 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       ref.read(appLinksProvider).add(link.appLink);
       return;
     }
-    // A lone character card goes to 酒馆.
-    if (share.files case [final file]
-        when share.skipped.isEmpty && await isTavernCardFile(File(file.path), file.name)) {
-      final ui = ref.read(linkRouterProvider).context ?? (mounted ? context : null);
-      if (ui != null && ui.mounted) await openTavernCardFile(ui, ref, File(file.path), file.name);
-      // HarmonyOS's inbox holds the batch until it is used: the card has been read.
-      if (share.consumption case final consumption?) unawaited(consumption.finish());
-      return;
-    }
-    // DeepSeek's chat export goes to 酒馆 too, to be continued there.
-    if (share.files case [final file]
-        when share.skipped.isEmpty &&
-            file.name.toLowerCase().endsWith('.zip') &&
-            await compute(isDeepSeekExport, file.path)) {
-      final ui = ref.read(linkRouterProvider).context ?? (mounted ? context : null);
-      if (ui != null && ui.mounted) await takeInDeepSeekExport(ui, ref, path: file.path);
-      if (share.consumption case final consumption?) unawaited(consumption.finish());
-      return;
-    }
+    // 酒馆前端隐藏：角色卡与 DeepSeek 聊天导出不再被接进酒馆，交给下面的普通分享流程。
+    // if (share.files case [final file]
+    //     when share.skipped.isEmpty && await isTavernCardFile(File(file.path), file.name)) {
+    //   final ui = ref.read(linkRouterProvider).context ?? (mounted ? context : null);
+    //   if (ui != null && ui.mounted) await openTavernCardFile(ui, ref, File(file.path), file.name);
+    //   if (share.consumption case final consumption?) unawaited(consumption.finish());
+    //   return;
+    // }
+    // if (share.files case [final file]
+    //     when share.skipped.isEmpty &&
+    //         file.name.toLowerCase().endsWith('.zip') &&
+    //         await compute(isDeepSeekExport, file.path)) {
+    //   final ui = ref.read(linkRouterProvider).context ?? (mounted ? context : null);
+    //   if (ui != null && ui.mounted) await takeInDeepSeekExport(ui, ref, path: file.path);
+    //   if (share.consumption case final consumption?) unawaited(consumption.finish());
+    //   return;
+    // }
     // Android's native side keeps only a few unread shares, dropping the oldest
     // as the next arrives, with no way to say one is still wanted: read it now.
     final os = ref.read(operatingSystemProvider);

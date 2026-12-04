@@ -237,7 +237,7 @@ List<String> get universalTipPhrases => [
   appL10n.activityTipAllFeatures,
   appL10n.activityTipPetDrag,
   appL10n.activityTipCompanionPat,
-  appL10n.activityTipTavern,
+  // appL10n.activityTipTavern, // 酒馆前端隐藏
   appL10n.activityTipWorkshop,
   appL10n.activityTipSchedules,
 ];

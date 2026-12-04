@@ -61,7 +61,7 @@ List<AccessFeature> accessFeaturesFor(String os) => switch (os) {
   'ohos' => const [AccessFeature.alerts, AccessFeature.systemActions, AccessFeature.voice],
   _ when androidSystemFeaturesOn(os) => const [
     AccessFeature.files,
-    AccessFeature.pet,
+    // AccessFeature.pet, // 桌宠与悬浮窗在前端隐藏，状态逻辑保留
     AccessFeature.phone,
     AccessFeature.background,
     AccessFeature.voice,

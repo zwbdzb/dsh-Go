@@ -188,10 +188,9 @@ void main() {
   });
 
   group('what each OS offers', () {
-    test('Android: exactly what it always had, in that order, never 回复提醒', () {
+    test('Android: exactly what the front end offers, in that order, never 回复提醒', () {
       expect(accessFeaturesFor('android'), [
         AccessFeature.files,
-        AccessFeature.pet,
         AccessFeature.phone,
         AccessFeature.background,
         AccessFeature.voice,

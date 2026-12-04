@@ -195,9 +195,10 @@ class _PetStageState extends ConsumerState<PetStage> {
                 sessionId: widget.sessionId,
                 child: KeyedSubtree(key: _content, child: widget.child),
               ),
-              Positioned.fill(
-                child: PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
-              ),
+              // 宠物功能暂不展示：隐藏宠物渲染层，正文照常显示。
+              // Positioned.fill(
+              //   child: PetLayer(registry: _registry, aside: widget.aside, scrolling: _scrolling, onReveal: _reveal),
+              // ),
             ],
           ),
         ),

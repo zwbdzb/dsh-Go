@@ -357,15 +357,16 @@ void main() {
       expect(runtime.calls, isEmpty);
     });
 
-    testWidgets('和角色聊天 → home in 酒馆, nothing installed and no key asked for', (tester) async {
+    testWidgets('酒馆 is not offered on first run: only 本机 / 远程主机 remain', (tester) async {
       final (runtime, container) = await pumpGate(tester);
-      await tester.tap(find.byKey(const ValueKey('runtime-option-tavern')));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.widgetWithText(FilledButton, '继续'));
+      expect(find.byKey(const ValueKey('runtime-option-tavern')), findsNothing);
+      expect(find.text('和角色聊天'), findsNothing);
+      await chooseRemote(tester);
+      await tester.tap(find.text('电脑'));
       await _frames(tester);
       expect(find.text('home'), findsOneWidget);
       expect(container.read(onboardingPrefsProvider).localDeclined, isTrue);
-      expect(container.read(appModeProvider).startup, AppMode.tavern);
+      expect(container.read(appModeProvider).startup, isNot(AppMode.tavern));
       expect(runtime.calls, isEmpty);
     });
 

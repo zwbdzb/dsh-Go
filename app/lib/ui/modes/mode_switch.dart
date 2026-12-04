@@ -32,11 +32,14 @@ Widget appModePage(AppMode mode) => switch (mode) {
 
 const _modeRoutePrefix = 'mode:';
 
-/// Modes the front end offers. 伙伴小屋 keeps its own page, home-screen widget
-/// and deep link, but is no longer an entry in the app's UI (mode rows and
+/// Modes the front end offers. 伙伴小屋 and 酒馆 keep their own pages, widgets
+/// and deep-link code, but are no longer entries in the app's UI (mode rows and
 /// startup choices). The enum and [appModePage] still answer for a startup
-/// mode saved before it was hidden.
-const visibleAppModes = <AppMode>[AppMode.work, AppMode.tavern];
+/// mode saved before it was hidden; [ModeLaunch] ignores such a saved choice.
+const visibleAppModes = <AppMode>[
+  AppMode.work,
+  // AppMode.tavern, // 酒馆在前端隐藏，保留枚举与页面实现以便恢复
+];
 
 /// Shows [mode]: back to the home, then that mode's page carried in over it on a
 /// soft wave of the theme's colour (Libraries.dev Distortion waves).
@@ -148,7 +151,8 @@ class ModeSheet extends ConsumerWidget {
                 title: l10n.modeStartup,
                 tinted: false,
                 segments: [for (final mode in visibleAppModes) PillSegment(mode, appModeShortLabel(l10n, mode))],
-                selected: startup,
+                // A saved mode hidden from the front end has no segment: show 工作 selected.
+                selected: visibleAppModes.contains(startup) ? startup : AppMode.work,
                 onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
               ),
             ],
@@ -214,7 +218,10 @@ class _ModeLaunchState extends ConsumerState<ModeLaunch> {
     final launched = ref.watch(modeLaunchedProvider);
     if (launched) return widget.child;
     if (!mode.loaded) return const AppBackdrop(child: SizedBox.expand());
-    if (mode.startup == AppMode.work) {
+    // A mode hidden from the front end may still be the saved startup choice:
+    // ignore it and open 工作 instead, so no hidden page flashes on launch.
+    final startup = visibleAppModes.contains(mode.startup) ? mode.startup : AppMode.work;
+    if (startup == AppMode.work) {
       WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(modeLaunchedProvider.notifier).mark());
       return widget.child;
     }
@@ -223,8 +230,8 @@ class _ModeLaunchState extends ConsumerState<ModeLaunch> {
       unawaited(
         Navigator.of(context).push(
           _InstantRoute<void>(
-            settings: RouteSettings(name: '$_modeRoutePrefix${mode.startup.name}'),
-            builder: (_) => appModePage(mode.startup),
+            settings: RouteSettings(name: '$_modeRoutePrefix${startup.name}'),
+            builder: (_) => appModePage(startup),
           ),
         ),
       );
