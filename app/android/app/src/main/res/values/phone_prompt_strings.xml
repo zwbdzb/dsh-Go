@@ -3,6 +3,7 @@
     <string name="phone_prompt_approval_title">ThinkBuddy · Approval</string>
     <string name="phone_prompt_review_title">ThinkBuddy · Review needed</string>
     <string name="phone_prompt_native_title">ThinkBuddy · Phone control</string>
+    <string name="phone_confirm_plan_apps">Allow DSH to operate these apps during this task?\n%1$s</string>
     <string name="phone_prompt_handoff_title">ThinkBuddy · Your turn</string>
     <string name="phone_prompt_allow_once">Allow once</string>
     <string name="phone_prompt_allow_app">Allow this turn</string>

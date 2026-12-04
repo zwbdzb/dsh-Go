@@ -65,7 +65,7 @@
   "featuresJobOutput": "Job output",
   "featuresOutput": "Output",
   "featuresJobRecentLines": "{count, plural, =1{Last 1 line} other{Last {count} lines}}",
-  "featuresJobOutputSubject": "DSH job output",
+  "featuresJobOutputSubject": "ThinkBuddy job output",
   "featuresJobOutputReadFailed": "Couldn’t read output",
   "featuresJobOutputWaiting": "Waiting for output…",
   "featuresJobOutputEmpty": "No output",

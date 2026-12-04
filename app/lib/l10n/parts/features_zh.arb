@@ -159,7 +159,7 @@
       }
     }
   },
-  "featuresJobOutputSubject": "DSH 任务输出",
+  "featuresJobOutputSubject": "ThinkBuddy 任务输出",
   "featuresJobOutputReadFailed": "没能读取输出",
   "featuresJobOutputWaiting": "等待输出…",
   "featuresJobOutputEmpty": "没有输出",
