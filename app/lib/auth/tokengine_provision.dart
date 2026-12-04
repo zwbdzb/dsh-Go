@@ -17,6 +17,29 @@ const tokengineRoute = 'tokengine';
 /// 登录 Tokengine 后默认选用的模型 id（中继 /v1/models 返回的 id）。
 const tokengineDefaultModel = 'Ai/DeepSeek V4.1 Flash 1017';
 
+/// 会话模型名单里对应 [tokengineDefaultModel] 的 id。
+///
+/// 中继的模型名由服务端配置，大小写、空格和连字符可能和常量不同（`Ai/` 前缀
+/// 也可能没有）；先在名单里找常量本身，再按归一化（只留字母数字）找同一个
+/// 名字。都没有时取名单里第一个 DeepSeek 模型，仍没有就取第一个模型，保证
+/// 登录后新对话指向一个中继确实提供的模型，而不是一个叫不存在的名字。
+String tokengineDefaultModelFrom(List<String> models) {
+  if (models.isEmpty) throw ArgumentError.value(models, 'models', 'the login session lists no model');
+  String normalize(String name) => name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  if (models.contains(tokengineDefaultModel)) return tokengineDefaultModel;
+  final wanted = normalize(tokengineDefaultModel);
+  for (final model in models) {
+    if (normalize(model) == wanted) return model;
+  }
+  for (final model in models) {
+    if (normalize(model).contains('deepseekv41flash')) return model;
+  }
+  for (final model in models) {
+    if (model.toLowerCase().contains('deepseek')) return model;
+  }
+  return models.first;
+}
+
 /// 把已登录的 Tokengine 会话注册成本机引擎的自定义 provider（OpenAI 兼容）。
 ///
 /// 与 providers 页的手动创建走同一条路：`settings/mutate` 声明路由（密钥按
@@ -24,13 +47,16 @@ const tokengineDefaultModel = 'Ai/DeepSeek V4.1 Flash 1017';
 /// （[SettingsController.saveProviderKey]，`customProviderIds` 随之为真）。
 ///
 /// 幂等：路由已声明且手机侧已存副本时是空操作。默认模型在「当前主机就是
-/// 本机、且还没指向 [tokengineDefaultModel]」时写入，已经配好或被用户改成
-/// 别的模型都不再动。运行时重置会清掉引擎侧的路由与凭据，下次引擎连接再次
-/// 调用时按会话重建；凭据缺失由 [healProviderKeys] 在连接流程里补。失败向外
-/// 抛，由调用方决定重试。
+/// 本机、且还没指向中继的模型」时写入；写入放在自愈副本之前，存储失败不会
+/// 拖住默认模型。运行时重置会清掉引擎侧的路由与凭据，下次引擎连接再次调用
+/// 时按会话重建；凭据缺失由 [healProviderKeys] 在连接流程里补。失败向外抛，
+/// 由调用方决定重试。
 Future<void> provisionTokengine(Ref ref) async {
   final client = ref.read(localConnectionProvider).value?.client;
   if (client == null) return;
+  // The host publishes the connection before its mux is ready; settings read
+  // straight away can race the Host's own startup writes.
+  await client.mux.ready();
   final session = await ref.read(tokengineBridgeProvider).readSession();
   if (session == null) return;
 
@@ -56,34 +82,40 @@ Future<void> provisionTokengine(Ref ref) async {
     );
     await backend.storeKey(keyRef, session.apiKey);
   }
+  final model = tokengineDefaultModelFrom(session.models);
+  await ensureTokengineDefaultModel(ref, model: model);
   if (!ref.read(settingsProvider).customProviderIds.contains(tokengineRoute)) {
     await ref.read(settingsProvider.notifier).saveProviderKey(tokengineRoute, session.apiKey);
   }
-  await ensureTokengineDefaultModel(ref);
 }
 
-/// 登录后把新对话的默认模型设为 [tokengineDefaultModel]。
+/// 登录后把新对话的默认模型设为中继的 [model]。
 ///
 /// 只在本机引擎上做：自定义 provider 注册在本机，远程主机没有这条路由，
-/// 把它的默认模型改成 tokengine 会指向一个不存在的模型。已经配好就跳过，
-/// 用户之后手动改的默认模型也不再被这次幂等调用覆盖。
-Future<void> ensureTokengineDefaultModel(Ref ref) async {
+/// 把它的默认模型改成 tokengine 会指向一个不存在的模型。
+///
+/// 刚连上的引擎可能正在换一版设置（HostReady 让设置快照重建），这时写入
+/// 会被安静地拒绝；因此看 [EngineSettingsController.write] 的结果，重建后
+/// 再试一次。真写不进去（只读、被 home patch 覆盖）第二次会停在
+/// [canEditDefaultModel]。
+Future<void> ensureTokengineDefaultModel(Ref ref, {required String model}) async {
   final local = ref.read(localConnectionProvider).value?.client;
   final active = ref.read(activeConnectionProvider).value?.client;
   if (local == null || active == null || !identical(local, active)) return;
 
-  final settings = await ref.read(engineSettingsProvider.future);
-  if (settings == null || !canEditDefaultModel(settings)) return;
-  final current = defaultModelSelection(settings);
-  if (current != null &&
-      current.provider == tokengineRoute &&
-      current.model == tokengineDefaultModel) {
-    return;
-  }
+  for (var attempt = 0; attempt < 2; attempt++) {
+    final settings = await ref.read(engineSettingsProvider.future);
+    if (settings == null || !canEditDefaultModel(settings)) return;
+    final current = defaultModelSelection(settings);
+    if (current != null && current.provider == tokengineRoute && current.model == model) return;
 
-  await ref.read(engineSettingsProvider.notifier).write(
-    defaultModelSettingsNs,
-    defaultModelOps(const ModelSelection(provider: tokengineRoute, model: tokengineDefaultModel)),
-    fields: defaultModelSelectionFields,
-  );
+    final written = await ref
+        .read(engineSettingsProvider.notifier)
+        .write(
+          defaultModelSettingsNs,
+          defaultModelOps(ModelSelection(provider: tokengineRoute, model: model)),
+          fields: defaultModelSelectionFields,
+        );
+    if (written) return;
+  }
 }

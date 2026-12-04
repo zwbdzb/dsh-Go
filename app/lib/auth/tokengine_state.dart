@@ -53,18 +53,50 @@ class TokengineState {
 }
 
 class TokengineController extends Notifier<TokengineState> {
+  /// One provisioning run at a time: login completion and a late engine
+  /// connection can both ask for it.
+  bool _provisioning = false;
+
+  /// A trigger that arrived while a run was in flight.
+  ///
+  /// The first run can start before the engine's mux is ready and fail; if the
+  /// trigger that would have succeeded is dropped here, the default model is
+  /// never written and nothing tries again until the next login or reconnect.
+  bool _provisionAgain = false;
+
   @override
   TokengineState build() {
     final subscription = ref.read(tokengineBridgeProvider).events().listen(_onEvent);
     ref.onDispose(subscription.cancel);
     // 本机引擎连上后（首启引导、之后每次启动）把 Tokengine 注入成 provider。
     ref.listen(localConnectionProvider, (_, next) {
-      if (next.value != null && state.loggedIn) {
-        unawaited(provisionTokengine(ref).catchError((Object _) {}));
-      }
+      if (next.value != null) _provision();
     });
     unawaited(_refresh());
     return const TokengineState();
+  }
+
+  /// Tokengine 已登录且本机引擎在：注入 provider 与会话默认模型。
+  ///
+  /// 一次只跑一个。运行中再来的触发记下来，结束后补跑一次：第一次可能在
+  /// 引擎 mux 就绪前开始而失败，丢掉那个触发会让默认模型永远写不进去。
+  /// 补跑只认新的触发，失败不会自己循环重试。
+  void _provision() {
+    if (!state.loggedIn) return;
+    if (ref.read(localConnectionProvider).value?.client == null) return;
+    if (_provisioning) {
+      _provisionAgain = true;
+      return;
+    }
+    _provisioning = true;
+    unawaited(
+      provisionTokengine(ref).catchError((Object _) {}).whenComplete(() {
+        _provisioning = false;
+        if (!ref.mounted || !_provisionAgain) return;
+        _provisionAgain = false;
+        _provision();
+      }),
+    );
   }
 
   Future<void> _refresh() async {
@@ -81,6 +113,7 @@ class TokengineController extends Notifier<TokengineState> {
         // 登录刚完成的事件也走这里：签入中只在引擎侧仍无会话时保持。
         signingIn: state.signingIn && !account.loggedIn,
       );
+      if (account.loggedIn) _provision();
     } catch (_) {
       // 原生侧不可达（测试环境或插件缺失）：停在未登录，登录页给出重试。
       if (ref.mounted) state = state.copyWith(loaded: true);
@@ -110,10 +143,8 @@ class TokengineController extends Notifier<TokengineState> {
     if (event['event'] != 'result') return;
     if (event['ok'] == true) {
       state = state.copyWith(signingIn: false, lastError: '');
+      // 读回登录态后由 [_refresh] 触发注入，和冷启动走同一条路。
       unawaited(_refresh());
-      if (ref.read(localConnectionProvider).value != null) {
-        unawaited(provisionTokengine(ref).catchError((Object _) {}));
-      }
     } else {
       state = state.copyWith(signingIn: false, lastError: (event['message'] as String?) ?? '');
     }
