@@ -115,7 +115,7 @@ class Composer extends StatefulWidget {
   /// arrows / Enter / Esc).
   final FocusOnKeyEventCallback? onKeyEvent;
 
-  /// The idle hint (「给 Chief 发消息…」 in a Bot chat); 「给 DSH 发消息…」
+  /// The idle hint (「给 Chief 发消息…」 in a Bot chat); 「给 ThinkBuddy 发消息…」
   /// by default.
   final String? placeholder;
 

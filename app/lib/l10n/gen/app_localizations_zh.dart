@@ -3949,7 +3949,7 @@ class L10nZh extends L10n {
   String get chatGeneratingSteerHint => '生成中 · 可直接插话';
 
   @override
-  String get chatComposerHint => '给 DSH 发消息…';
+  String get chatComposerHint => '给 ThinkBuddy 发消息…';
 
   @override
   String get chatStopGenerating => '停止生成';
@@ -12610,7 +12610,7 @@ class L10nZh extends L10n {
   String get modeWork => '工作';
 
   @override
-  String get modeWorkSubtitle => '和 DSH 一起干活';
+  String get modeWorkSubtitle => '和ThinkBuddy一起工作';
 
   @override
   String get modeCompanionShort => '伙伴';

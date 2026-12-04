@@ -4173,7 +4173,7 @@ class L10nEn extends L10n {
   String get chatGeneratingSteerHint => 'Generating · Type to steer';
 
   @override
-  String get chatComposerHint => 'Message DSH…';
+  String get chatComposerHint => 'Message ThinkBuddy…';
 
   @override
   String get chatStopGenerating => 'Stop generating';
@@ -13321,7 +13321,7 @@ class L10nEn extends L10n {
   String get modeWork => 'Work';
 
   @override
-  String get modeWorkSubtitle => 'Get things done with DSH';
+  String get modeWorkSubtitle => 'Get things done with ThinkBuddy';
 
   @override
   String get modeCompanionShort => 'Companion';

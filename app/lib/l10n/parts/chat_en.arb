@@ -60,7 +60,7 @@
   "chatTranscribingEllipsis": "Transcribing…",
   "chatConnectToSend": "Connect to the engine to send",
   "chatGeneratingSteerHint": "Generating · Type to steer",
-  "chatComposerHint": "Message DSH…",
+  "chatComposerHint": "Message ThinkBuddy…",
   "chatStopGenerating": "Stop generating",
   "chatVoiceInput": "Voice input",
   "chatStopVoiceInput": "Stop voice input",

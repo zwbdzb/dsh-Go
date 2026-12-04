@@ -61,10 +61,26 @@ class TokengineLoginPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    FilledButton.icon(
-                      onPressed: tok.loaded ? () => ref.read(tokengineProvider.notifier).signIn() : null,
-                      icon: const BrandMark(size: 22),
-                      label: Text(l10n.thinkBuddyLoginAction),
+                    // No leading glyph here: BrandMark defaults to the theme's
+                    // primary tint, which disappears on a filled primary button
+                    // while still pushing the label right of centre.
+                    //
+                    // Centre the button itself, not just its label: the column
+                    // stretches, so without this the blue box runs edge to edge
+                    // and looks lopsided against the small mark above it.
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 260),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: tok.loaded
+                                ? () => ref.read(tokengineProvider.notifier).signIn()
+                                : null,
+                            child: Text(l10n.thinkBuddyLoginAction),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ],
